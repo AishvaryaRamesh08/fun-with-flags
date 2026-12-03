@@ -25,3 +25,10 @@ dist-ssr
 
 # Local Claude Code settings
 .claude/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Native app web bundle (rebuilt by npm run app:sync)
+/dist-native/

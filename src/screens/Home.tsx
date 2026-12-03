@@ -1,7 +1,7 @@
 import type { Navigate } from '../App'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { FIRST_VISIT } from '../game/persona'
+import { FIRST_VISIT, nextTitle, titleFor } from '../game/persona'
 import { Typewriter } from '../components/Typewriter'
 import { ALL_COUNTRIES } from '../game/engine'
 import { MODE_INFO, type Mode } from '../game/types'
@@ -14,6 +14,8 @@ export function Home({ navigate }: { navigate: Navigate }) {
   const review = reviewCodes(progress).length
   const mastered = ALL_COUNTRIES.filter((c) => isMastered(progress.countries[c.code])).length
   const firstVisit = progress.gamesPlayed === 0
+  const title = titleFor(mastered)
+  const next = nextTitle(mastered)
 
   return (
     <main className="flex flex-1 flex-col gap-4 pb-4">
@@ -30,22 +32,27 @@ export function Home({ navigate }: { navigate: Navigate }) {
           </button>
         </div>
         <h1 className="display text-[2.15rem] whitespace-nowrap md:text-5xl">
-          <span className="text-accent">&gt;</span> <Typewriter text="Fun with Flags" speed={45} />
+          <Typewriter text="Fun with Flags" speed={45} />
         </h1>
       </header>
 
-      <Mascot mood="wave" size={124} say={firstVisit ? FIRST_VISIT : undefined} />
+      <Mascot mood="wave" size={140} say={firstVisit ? FIRST_VISIT : undefined} />
 
       <section className="card p-4">
-        <div className="mb-2 flex items-baseline justify-between font-cond text-lg uppercase">
-          <span>Flags mastered</span>
-          <span className="text-accent">
-            {mastered} / {ALL_COUNTRIES.length}
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <p className="display text-2xl text-accent" title="Your title">{title.name}</p>
+          <span className="shrink-0 font-extrabold text-muted">
+            {mastered} / {ALL_COUNTRIES.length} mastered
           </span>
         </div>
         <div className="bar">
           <div style={{ width: `${(mastered / ALL_COUNTRIES.length) * 100}%` }} />
         </div>
+        {next && (
+          <p className="mt-2 text-xs text-muted">
+            {next.at - mastered} more to become <span className="font-bold text-fg">{next.name}</span>
+          </p>
+        )}
       </section>
 
       <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-3xl">

@@ -8,6 +8,7 @@ import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
 import { Stats } from './screens/Stats'
 import { TypeGrid } from './screens/TypeGrid'
+import { appReady, syncStatusBar } from './native'
 import { useProgress } from './store/progress'
 
 export type Screen =
@@ -29,7 +30,11 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
+    syncStatusBar(theme, bg)
   }, [theme])
+
+  // In the phone app, hide the launch screen once the first screen is drawn
+  useEffect(() => appReady(), [])
 
   // Phone back button / swipe-back returns to the home screen instead of leaving the site
   useEffect(() => {

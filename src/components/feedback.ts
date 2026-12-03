@@ -1,3 +1,4 @@
+import { isNativeApp, nativeHaptics } from '../native'
 import { getProgress } from '../store/progress'
 
 let ctx: AudioContext | null = null
@@ -25,23 +26,26 @@ function tone(freqs: number[], step = 0.09, type: OscillatorType = 'sine') {
   }
 }
 
-function buzz(pattern: number | number[]) {
-  if (getProgress().settings.vibration && 'vibrate' in navigator) navigator.vibrate(pattern)
+/** Vibration: real haptics in the phone app, the vibrate API on the web (Android browsers only) */
+function buzz(pattern: number | number[], haptic: keyof typeof nativeHaptics) {
+  if (!getProgress().settings.vibration) return
+  if (isNativeApp) nativeHaptics[haptic]()
+  else if ('vibrate' in navigator) navigator.vibrate(pattern)
 }
 
 /** Sounds are synthesized, so there are no audio files to download. */
 export const feedback = {
   correct() {
     tone([660, 880])
-    buzz(30)
+    buzz(30, 'right')
   },
   wrong() {
     tone([300, 220], 0.12, 'triangle')
-    buzz([60, 40, 60])
+    buzz([60, 40, 60], 'wrong')
   },
   finish() {
     tone([523, 659, 784, 1047], 0.1)
-    buzz([40, 30, 40, 30, 80])
+    buzz([40, 30, 40, 30, 80], 'finish')
   },
   tick() {
     tone([1200], 0.03, 'square')

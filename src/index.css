@@ -1,82 +1,89 @@
 @import 'tailwindcss';
 
 /*
- * Theme: retro terminal. Each theme is two colours (a background and one accent)
- * plus readable text; red only marks a wrong answer. Pick one in Settings.
- * Default = Paper (set in index.html and progress.ts). All pass WCAG AA: text ≥ 7:1, secondary text ≥ 4.5:1, borders ≥ 3:1.
+ * Look: bright, rounded and friendly, in the spirit of the best learning apps.
+ * One rounded font (Nunito), chunky buttons with a solid lip that presses down,
+ * white cards on a softly tinted page. Brand colour is never green: green only marks a right answer.
+ * Themes (Settings): Tangerine (default), Sky, Bubblegum, Night. Default set in index.html and progress.ts.
+ * Text ≥ 4.5:1 everywhere; white button labels on the accent are large bold text (≥ 3:1).
  */
 @theme {
-  --font-display: 'VT323', 'Courier New', monospace; /* big pixel headings */
-  --font-body: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --font-cond: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; /* small labels */
+  --font-display: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-cond: 'Nunito', ui-rounded, system-ui, sans-serif; /* small labels */
 
-  /* Clay: warm charcoal + clay orange */
-  --color-bg: #1a1918;
-  --color-surface: #242321;
-  --color-raised: #2f2a25;
-  --color-line: #7d766c;
-  --color-fg: #f2efe8;
-  --color-muted: #c2bcb1;
-  --color-accent: #e07b55;
-  --color-accent-dim: #3a2519;
-  --color-on-accent: #141312;
-  --color-wrong: #ff7a6e;
-  --color-wrong-dim: #3d1f1c;
-  --color-scan: rgb(0 0 0 / 0.18);
-  --color-glow: rgb(224 123 85 / 0.35);
+  /* Tangerine: warm white + orange (Moonpie's shirt) */
+  --color-bg: #fff7ef;
+  --color-surface: #ffffff;
+  --color-raised: #ffeedd;
+  --color-line: #f0dccb;
+  --color-line-strong: #dcc1aa;
+  --color-fg: #3b271a;
+  --color-muted: #7a5c48;
+  --color-accent: #ee6a12;
+  --color-accent-ink: #b8480a;
+  --color-accent-deep: #c25208;
+  --color-accent-dim: #ffe6d1;
+  --color-on-accent: #ffffff;
+  --color-right: #23a047;
+  --color-right-ink: #157a33;
+  --color-right-dim: #def6e4;
+  --color-wrong: #e5484d;
+  --color-wrong-ink: #b4232a;
+  --color-wrong-dim: #fde4e5;
+  --color-sky: #1c9be6;
 
-  --radius-ui: 3px;
+  --radius-ui: 16px;
 }
 
-/* Amber CRT: black + amber phosphor */
-:root[data-theme='amber'] {
-  --color-bg: #0b0805;
-  --color-surface: #15100a;
-  --color-raised: #22190e;
-  --color-line: #7a5a30;
-  --color-fg: #ffd9a3;
-  --color-muted: #e0a85e;
-  --color-accent: #ffa62b;
-  --color-accent-dim: #2e1f0b;
-  --color-on-accent: #0b0805;
-  --color-wrong: #ff6b5e;
-  --color-wrong-dim: #331410;
-  --color-scan: rgb(0 0 0 / 0.3);
-  --color-glow: rgb(255 166 43 / 0.4);
+/* Sky: airy white + light blue */
+:root[data-theme='sky'] {
+  --color-bg: #f2f9ff;
+  --color-raised: #e0f1fd;
+  --color-line: #d3e6f4;
+  --color-line-strong: #b0cde2;
+  --color-fg: #142b40;
+  --color-muted: #4c6478;
+  --color-accent: #1c8fdc;
+  --color-accent-ink: #0b65a6;
+  --color-accent-deep: #1370b0;
+  --color-accent-dim: #dbeffc;
 }
 
-/* Phosphor: black + green phosphor */
-:root[data-theme='phosphor'] {
-  --color-bg: #060b07;
-  --color-surface: #0c150e;
-  --color-raised: #112016;
-  --color-line: #2f7a42;
-  --color-fg: #d2ffdc;
-  --color-muted: #7fe39a;
-  --color-accent: #3dff73;
-  --color-accent-dim: #0f2c17;
-  --color-on-accent: #060b07;
-  --color-wrong: #ff6b5e;
-  --color-wrong-dim: #331410;
-  --color-scan: rgb(0 0 0 / 0.3);
-  --color-glow: rgb(61 255 115 / 0.35);
+/* Bubblegum: blush white + baby pink */
+:root[data-theme='bubblegum'] {
+  --color-bg: #fff4f8;
+  --color-raised: #ffe4ef;
+  --color-line: #f5d3e1;
+  --color-line-strong: #e6b3c8;
+  --color-fg: #3d1d2b;
+  --color-muted: #7d4e62;
+  --color-accent: #e24b8b;
+  --color-accent-ink: #b0235f;
+  --color-accent-deep: #b82f69;
+  --color-accent-dim: #ffdeeb;
 }
 
-/* Paper: light cream + burnt orange (best in bright daylight) */
-:root[data-theme='paper'] {
-  --color-bg: #f3ebde;
-  --color-surface: #fffaf2;
-  --color-raised: #fbeadb;
-  --color-line: #8f7d68;
-  --color-fg: #1d1812;
-  --color-muted: #55493c;
-  --color-accent: #b8461a;
-  --color-accent-dim: #f6d9c8;
-  --color-on-accent: #fffaf2;
-  --color-wrong: #b3261e;
-  --color-wrong-dim: #fbe0dc;
-  --color-scan: rgb(0 0 0 / 0.035);
-  --color-glow: transparent;
+/* Night: deep blue-grey + orange, for evening play */
+:root[data-theme='night'] {
+  --color-bg: #121e28;
+  --color-surface: #1b2a36;
+  --color-raised: #233746;
+  --color-line: #2f4555;
+  --color-line-strong: #3f586b;
+  --color-fg: #f1f5f8;
+  --color-muted: #a7b8c5;
+  --color-accent: #ff8c3a;
+  --color-accent-ink: #ffa463;
+  --color-accent-deep: #c2611c;
+  --color-accent-dim: #3a2a1f;
+  --color-on-accent: #1a1006;
+  --color-right: #3cc464;
+  --color-right-ink: #6fe08f;
+  --color-right-dim: #173524;
+  --color-wrong: #ff6b6f;
+  --color-wrong-ink: #ff9a9d;
+  --color-wrong-dim: #3d1f22;
 }
 
 html,
@@ -89,88 +96,133 @@ body {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 16px;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  font-variant-numeric: tabular-nums;
+}
+::selection {
+  background: var(--color-accent-dim);
+  color: var(--color-fg);
+}
+:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 2px;
+}
+input {
+  caret-color: var(--color-accent);
 }
 
-/* Faint CRT scanlines on the page background only — cards and flag images stay clean */
-body {
-  background-image: repeating-linear-gradient(to bottom, var(--color-scan) 0 1px, transparent 1px 4px);
+/* Accent as text uses a deeper ink so small text stays readable; fills use the bright accent */
+.text-accent {
+  color: var(--color-accent-ink);
 }
 
-/* Headline type: chunky pixel terminal letters with a faint phosphor glow */
+/* Headings: heavy and rounded */
+.uppercase {
+  letter-spacing: 0.05em;
+}
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  font-size-adjust: cap-height 0.72;
-  text-shadow: 0 0 8px var(--color-glow);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
+/* Building blocks live in the components layer, so utility classes on an element can still override them */
+@layer components {
 /* ---------- Shared building blocks (one look everywhere) ---------- */
 .card {
   @apply rounded-[var(--radius-ui)] border-2 border-line bg-surface;
 }
+/* Pressable tiles and buttons sit on a solid lip that disappears when pressed */
 .tile {
-  @apply rounded-[var(--radius-ui)] border-2 border-line bg-surface transition-[transform,background-color,border-color] duration-100 select-none active:scale-[0.97];
+  @apply rounded-[var(--radius-ui)] border-2 border-line bg-surface select-none;
+  box-shadow: 0 4px 0 var(--color-line);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms;
+}
+.tile:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--color-line);
+}
+@media (hover: hover) {
+  .tile:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
 }
 .btn {
-  @apply flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius-ui)] border-2 px-3 py-3 whitespace-nowrap transition-transform duration-75 select-none active:scale-[0.97] disabled:active:scale-100;
+  @apply flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius-ui)] border-2 px-4 py-3 whitespace-nowrap select-none;
   font-family: var(--font-display);
+  font-weight: 900;
   text-transform: uppercase;
-  font-size: 26px;
+  letter-spacing: 0.06em;
+  font-size: 17px;
   line-height: 1;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms;
 }
-/* Full-width buttons read like terminal commands: [ PLAY ] */
-.btn.w-full::before {
-  content: '[';
-  opacity: 0.6;
-}
-.btn.w-full::after {
-  content: ']';
-  opacity: 0.6;
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: none;
 }
 .btn-primary {
   @apply border-accent bg-accent text-on-accent;
+  box-shadow: 0 4px 0 var(--color-accent-deep);
+}
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
 }
 .btn-ghost {
-  @apply border-line bg-surface text-fg;
+  @apply border-line bg-surface;
+  color: var(--color-accent-ink);
+  box-shadow: 0 4px 0 var(--color-line);
 }
 .chip {
-  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--radius-ui)] border-2 border-line bg-surface px-3 py-1.5 text-sm text-fg transition-colors select-none disabled:opacity-40;
-  font-family: var(--font-cond);
-  font-weight: 700;
-  text-transform: uppercase;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border-2 border-line bg-surface px-3.5 py-1.5 text-sm text-fg transition-colors select-none disabled:opacity-40;
+  font-weight: 800;
 }
 .chip[aria-pressed='true'],
 .chip[aria-checked='true'] {
-  @apply border-accent bg-accent text-on-accent;
+  @apply border-accent bg-accent-dim text-accent;
 }
 .icon-btn {
-  @apply grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-ui)] border-2 border-line bg-surface text-xl text-fg active:scale-95;
+  @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-line bg-surface text-xl text-muted;
+  transition: transform 90ms ease-out;
 }
-/* States for answer tiles */
+.icon-btn:active {
+  transform: scale(0.92);
+}
+/* Chosen option in a picker (difficulty, pace, theme) */
+.is-selected {
+  @apply border-accent bg-accent-dim text-accent;
+  box-shadow: 0 4px 0 var(--color-accent);
+}
+/* Answer tiles after answering */
 .is-right {
-  @apply border-accent bg-accent text-on-accent;
+  @apply border-right bg-right-dim text-right-ink;
+  box-shadow: 0 4px 0 var(--color-right);
 }
 .is-wrong {
-  @apply border-wrong bg-wrong-dim text-wrong;
+  @apply border-wrong bg-wrong-dim text-wrong-ink;
+  box-shadow: 0 4px 0 var(--color-wrong);
 }
 .is-dimmed {
-  @apply opacity-35;
+  @apply opacity-40;
 }
-/* Progress bar drawn as terminal blocks: ▓▓▓▓░░░░ */
+/* Progress bar: a rounded pill with a soft highlight along the fill */
 .bar {
-  @apply h-3 overflow-hidden rounded-none border border-line;
-  background: repeating-linear-gradient(to right, var(--color-surface) 0 6px, var(--color-bg) 6px 8px);
+  @apply h-4 overflow-hidden rounded-full bg-raised;
 }
 .bar > div {
-  @apply h-full transition-[width] duration-300;
-  background: repeating-linear-gradient(to right, var(--color-accent) 0 6px, transparent 6px 8px);
+  @apply h-full rounded-full bg-accent transition-[width] duration-500;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.08), inset 0 3px 0 0 rgb(255 255 255 / 0.3);
+}
 }
 
 /* ---------- Mascot: paper cut-out puppet animations ----------
@@ -275,9 +327,49 @@ body {
 @keyframes cut-slump {
   to { transform: translateY(3px) rotate(-2deg); }
 }
+/* Poking him: a quick paper "boing" on top of his mood animation; a little squash while pressed */
+.mascot-poke {
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mascot-poke:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.mascot-poke > svg {
+  transition: transform 120ms ease-out;
+}
+.mascot-poke:active > svg {
+  transform: scale(0.94) rotate(-2deg);
+}
+.cutout-poked {
+  animation: cut-boing 0.36s steps(3);
+  transform-origin: 50% 100%;
+}
+@keyframes cut-boing {
+  30% { transform: scaleY(0.9) scaleX(1.05); }
+  70% { transform: scaleY(1.04) rotate(3deg); }
+}
 .panda-bubble {
-  animation: pop 0.2s ease-out;
+  animation: pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3);
   transform-origin: 0 100%;
+  box-shadow: 0 2px 0 var(--color-line);
+}
+/* The bubble's tail, pointing back at Moonpie */
+.panda-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 14px;
+  width: 16px;
+  height: 16px;
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-line-strong);
+  border-bottom: 2px solid var(--color-line-strong);
+  transform: rotate(45deg) skew(8deg, 8deg);
+  border-bottom-left-radius: 4px;
 }
 
 @keyframes blink {

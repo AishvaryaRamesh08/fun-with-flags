@@ -63,10 +63,10 @@ export function FlashCard({ country, flipped, onToggle, size = 'large' }: Props)
         >
           {/* Anton's letters need ~1.3 line height or the clamp trims their tops; long names get a smaller size */}
           <p className={`display line-clamp-2 !leading-[1.3] ${nameSize}`}>{country.name}</p>
-          <p className={`font-cond text-accent uppercase ${large ? 'line-clamp-2 text-2xl leading-tight' : 'line-clamp-1 text-sm'}`}>
+          <p className={`display text-accent ${large ? 'line-clamp-2 text-2xl leading-tight' : 'line-clamp-1 text-sm'}`}>
             {large ? country.capitals.join(' / ') : country.capitals[0]}
           </p>
-          <p className={`font-cond text-muted uppercase ${large ? 'line-clamp-2 text-xl leading-tight' : 'line-clamp-1 text-xs'}`}>
+          <p className={`font-bold text-muted ${large ? 'line-clamp-2 text-xl leading-tight' : 'line-clamp-1 text-xs'}`}>
             {country.currency.name}
             {large && ` · ${country.currency.symbol}`}
           </p>

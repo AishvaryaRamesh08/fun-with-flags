@@ -1,5 +1,5 @@
-import { useId, useMemo } from 'react'
-import { MOOD_LINES, pick } from '../game/persona'
+import { useId, useMemo, useState } from 'react'
+import { MOOD_LINES, pick, pokeLine } from '../game/persona'
 
 /**
  * Moonpie never looks pleased with you:
@@ -60,10 +60,25 @@ interface Props {
   size?: number
   /** Changes whenever a new reaction should play, so the animation restarts */
   reactionKey?: string | number
+  /** Tapping him gets a (increasingly irritated) reaction. On by default. */
+  pokeable?: boolean
 }
 
-export function Mascot({ mood = 'idle', say, size = 96, reactionKey }: Props) {
+/** Faces for poke levels 0–3 */
+const POKE_MOODS: Mood[] = ['smug', 'eyeroll', 'facepalm', 'facepalm']
+
+export function Mascot({ mood: baseMood = 'idle', say, size = 96, reactionKey, pokeable = true }: Props) {
   const uid = useId().replace(/:/g, '')
+  // A poke reaction lasts until the next real reaction (new mood, line or reactionKey)
+  const sig = `${baseMood}|${reactionKey}|${say}`
+  const [poke, setPoke] = useState<{ sig: string; line: string; mood: Mood; n: number } | null>(null)
+  const poked = poke?.sig === sig ? poke : null
+  const mood = poked?.mood ?? baseMood
+  const onPoke = (e: React.MouseEvent) => {
+    e.stopPropagation() // don't also skip ahead in a quiz
+    const { line, level } = pokeLine()
+    setPoke({ sig, line, mood: POKE_MOODS[level], n: (poked?.n ?? 0) + 1 })
+  }
   // A fresh line per reaction (never the same one twice in a row), only used when no `say` is given
   const useOwnLine = say === undefined
   const line = useMemo(
@@ -71,14 +86,16 @@ export function Mascot({ mood = 'idle', say, size = 96, reactionKey }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mood, reactionKey, useOwnLine],
   )
-  const text = say === null ? null : (say ?? line)
+  const text = poked ? poked.line : say === null ? null : (say ?? line)
+  const svgKey = `${mood}-${reactionKey}-${poked?.n ?? 0}`
   const pose = POSES[mood]
 
   return (
     <div className="flex items-end gap-3" aria-live="polite">
+      <MaybeButton pokeable={pokeable} onPoke={onPoke}>
       <svg
-        key={`${mood}-${reactionKey}`}
-        className={`cutout cutout-${mood} shrink-0`}
+        key={svgKey}
+        className={`cutout cutout-${mood} shrink-0${poked ? ' cutout-poked' : ''}`}
         width={size * 0.8}
         height={size}
         viewBox="0 0 120 150"
@@ -143,16 +160,26 @@ export function Mascot({ mood = 'idle', say, size = 96, reactionKey }: Props) {
         </g>
 
       </svg>
+      </MaybeButton>
 
       {text && (
         <div
-          key={`b-${mood}-${reactionKey}-${text}`}
-          className="panda-bubble mb-6 min-w-0 flex-1 md:max-w-xl md:flex-none rounded-[var(--radius-ui)] border-2 border-accent bg-surface px-3 py-2 text-[13px] leading-snug text-fg"
+          key={`b-${svgKey}-${text}`}
+          className="panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 text-[15px] leading-snug font-bold text-fg md:max-w-xl md:flex-none"
         >
           {text}
         </div>
       )}
     </div>
+  )
+}
+
+function MaybeButton({ pokeable, onPoke, children }: { pokeable: boolean; onPoke: (e: React.MouseEvent) => void; children: React.ReactNode }) {
+  if (!pokeable) return <>{children}</>
+  return (
+    <button type="button" onClick={onPoke} className="mascot-poke shrink-0" aria-label={`Poke ${MASCOT_NAME}`}>
+      {children}
+    </button>
   )
 }
 

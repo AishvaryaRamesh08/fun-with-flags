@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
 import type { Country } from '../data/types'
 import { blitzPoints, buildBlitz, buildQuiz } from '../game/engine'
-import { BLITZ, pick, rightLine, wrongLine } from '../game/persona'
+import { BLITZ, IDLE, pick, rightLine, wrongLine } from '../game/persona'
 import { BLITZ_SECONDS, type GameSettings, type Question } from '../game/types'
 import { answerPauseMs, bestKey, blitzKey, getProgress, recordAnswer, recordGame } from '../store/progress'
 
@@ -30,6 +30,9 @@ interface Answer {
   correct: boolean
 }
 
+/** Seconds on one question before Moonpie starts nagging (then again at twice that) */
+const IDLE_AFTER_MS = 9000
+
 export function Play({ settings, navigate }: { settings: GameSettings; navigate: Navigate }) {
   const blitz = settings.mode === 'blitz'
   // Every mode is a fixed list with each country once; Blitz just races through it against the clock
@@ -39,6 +42,10 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
   const [qid, setQid] = useState(0)
   const [question, setQuestion] = useState<Question>(() => quiz[0])
   const [answer, setAnswer] = useState<Answer | null>(null)
+  const answerRef = useRef<Answer | null>(null)
+  useEffect(() => {
+    answerRef.current = answer
+  }, [answer])
   const [stats, setStats] = useState({ correct: 0, answered: 0, points: 0, streak: 0, bestStreak: 0 })
   const missed = useRef<Country[]>([])
   const [mood, setMood] = useState<Mood>('thinking')
@@ -108,8 +115,11 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
         if (left !== prev && (left === 45 || left === 30 || left === 10)) {
           clockLine.current = true
           setLine(pick(left === 45 ? BLITZ.early : left === 30 ? BLITZ.half : BLITZ.end))
-          setMood('eyeroll')
-          setReaction((r) => r + 1)
+          // keep his reaction face if an answer is still on screen
+          if (!answerRef.current) {
+            setMood('eyeroll')
+            setReaction((r) => r + 1)
+          }
         }
         return left
       })
@@ -120,6 +130,22 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
     }, 200)
     return () => clearInterval(id)
   }, [blitz, finish])
+
+  // Sitting on a question for a while: Moonpie gets bored (not in Blitz, where the clock already nags)
+  useEffect(() => {
+    if (blitz || answer) return
+    const said = new Set<string>()
+    const nag = () => {
+      const fresh = IDLE.filter((l) => !said.has(l))
+      const l = pick(fresh)
+      said.add(l)
+      setLine(l)
+      setMood('eyeroll')
+      setReaction((r) => r + 1)
+    }
+    const timers = [setTimeout(nag, IDLE_AFTER_MS), setTimeout(nag, IDLE_AFTER_MS * 2)]
+    return () => timers.forEach(clearTimeout)
+  }, [blitz, answer, qid])
 
   /** Swaps in the next question (or ends the game). Called once the old card has swished away. */
   const advance = useCallback(() => {
@@ -172,12 +198,14 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
     wrongRun.current = a.correct ? 0 : wrongRun.current + 1
     const flagMode = question.kind !== 'capital'
     const said = a.correct
-      ? rightLine(stats.streak + 1, flagMode)
+      ? rightLine(stats.streak + 1, flagMode, question.country)
       : wrongLine({
           answer: question.country,
           chosen: question.options.find((o) => o.code === a.chosen),
           flagMode,
+          capitalMode: question.kind === 'capital',
           wrongStreak: wrongRun.current,
+          timesMissed: getProgress().countries[question.country.code]?.mistakes ?? 1,
           blitz,
         })
     setLine(said)
@@ -284,7 +312,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
     return (
       <section className="flex flex-col gap-4">
         <div className="card flex min-h-28 flex-col items-center justify-center px-4 py-4 text-center">
-          <p className="font-cond text-sm text-muted uppercase">Find the flag of</p>
+          <p className="text-sm text-muted">Find the flag of</p>
           <p className={`display line-clamp-2 ${country.name.length > 24 ? 'text-3xl' : 'text-4xl'}`}>{country.name}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -298,7 +326,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
             >
               <Flag country={o} revealName={!!answer} variant="thumb" />
               {/* Name slot is always there (empty until answered) so tiles never change size */}
-              <span className={`flex h-9 items-center justify-center font-cond leading-tight uppercase ${o.name.length > 24 ? 'text-[11px]' : 'text-sm'}`}>
+              <span className={`flex h-9 items-center justify-center font-extrabold leading-tight ${o.name.length > 24 ? 'text-[11px]' : 'text-sm'}`}>
                 <span className="line-clamp-2">
                   {answer && (
                     <>
@@ -321,7 +349,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
         <Flag country={country} revealName={!!answer} />
       </div>
       <div className="flex flex-col gap-4">
-      <p className="text-center font-cond text-xl uppercase">
+      <p className="display text-center text-2xl">
         {kind === 'capital' ? (
           <>
             Capital of <span className="text-accent">{country.name}</span>?
@@ -337,7 +365,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
             key={o.code}
             onClick={() => choose(o)}
             disabled={!!answer}
-            className={`tile flex h-16 items-center justify-center px-3 text-center font-cond text-xl leading-tight uppercase disabled:active:scale-100 ${optionClass(o)}`}
+            className={`tile flex h-16 items-center justify-center px-3 text-center text-lg leading-tight font-extrabold disabled:active:scale-100 ${optionClass(o)}`}
           >
             {mark(o)}
             {kind === 'capital' ? o.capitals[0] : o.name}

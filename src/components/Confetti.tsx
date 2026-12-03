@@ -1,31 +1,42 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 
-const BITS = ['█', '▓', '▒', '░', '*', '+', '#']
+/** Theme accent plus the other theme colours and a sunny yellow */
+const COLORS = ['var(--color-accent)', '#1c8fdc', '#e24b8b', '#ffc531', 'var(--color-accent)', '#ff8c3a']
+/** Paper strips and dots */
+const SHAPES = ['strip', 'dot', 'strip', 'square'] as const
 
-/** Emoji confetti that falls once. Remount (change `key`) to replay. */
-export function Confetti({ count = 28 }: { count?: number }) {
-  const pieces = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        id: i,
-        emoji: BITS[i % BITS.length],
-        left: Math.random() * 100,
-        delay: Math.random() * 0.6,
-        duration: 1.8 + Math.random() * 1.4,
-        size: 16 + Math.random() * 18,
-      })),
-    [count],
+/** Paper confetti that falls once. Remount (change `key`) to replay. */
+export function Confetti({ count = 36 }: { count?: number }) {
+  // Random layout chosen once per mount
+  const [pieces] = useState(() =>
+    Array.from({ length: count }, (_, i) => ({
+      id: i,
+      shape: SHAPES[i % SHAPES.length],
+      color: COLORS[i % COLORS.length],
+      left: Math.random() * 100,
+      delay: Math.random() * 0.6,
+      duration: 1.8 + Math.random() * 1.4,
+      size: 8 + Math.random() * 8,
+      tilt: Math.random() * 360,
+    })),
   )
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>
       {pieces.map((p) => (
         <span
           key={p.id}
-          className="confetti-piece absolute -top-10 font-display"
-          style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`, fontSize: p.size, color: p.id % 3 ? 'var(--color-accent)' : 'var(--color-fg)' }}
-        >
-          {p.emoji}
-        </span>
+          className="confetti-piece absolute -top-10 block"
+          style={{
+            left: `${p.left}%`,
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+            width: p.shape === 'strip' ? p.size * 0.6 : p.size,
+            height: p.shape === 'strip' ? p.size * 1.6 : p.size,
+            borderRadius: p.shape === 'dot' ? '50%' : 3,
+            background: p.color,
+            rotate: `${p.tilt}deg`,
+          }}
+        />
       ))}
     </div>
   )

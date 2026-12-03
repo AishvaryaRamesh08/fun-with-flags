@@ -13,7 +13,8 @@ export interface CountryProgress {
   mistakes: number
 }
 
-export type ThemeName = 'clay' | 'amber' | 'phosphor' | 'paper'
+export type ThemeName = 'tangerine' | 'sky' | 'bubblegum' | 'night'
+const THEME_NAMES: ThemeName[] = ['tangerine', 'sky', 'bubblegum', 'night']
 
 export interface Progress {
   version: 1
@@ -28,6 +29,8 @@ export interface Progress {
   lastSettings: GameSettings | null
   settings: { sound: boolean; vibration: boolean; pace?: Pace }
   theme: ThemeName
+  /** Mastered count of the highest title Moonpie has already announced (titles in game/persona.ts) */
+  titleAt?: number
 }
 
 const KEY = 'fun-with-flags:v1'
@@ -41,13 +44,19 @@ const fresh = (): Progress => ({
   dayStreak: { count: 0, lastDay: '' },
   lastSettings: null,
   settings: { sound: true, vibration: true, pace: 'quick' },
-  theme: 'paper',
+  theme: 'tangerine',
 })
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...fresh(), ...JSON.parse(raw) }
+    if (raw) {
+      const saved = { ...fresh(), ...JSON.parse(raw) } as Progress
+      // Themes from the old retro look map to the new default
+      const old = saved.theme as string
+      if (!THEME_NAMES.includes(saved.theme)) saved.theme = ['clay', 'amber', 'phosphor'].includes(old) ? 'night' : 'tangerine'
+      return saved
+    }
   } catch {
     /* private mode or corrupt data: start fresh */
   }
@@ -163,6 +172,14 @@ export function setSetting(key: 'sound' | 'vibration', value: boolean) {
 export function setTheme(theme: ThemeName) {
   update((p) => ({ ...p, theme }))
 }
+
+/** Remember that Moonpie has announced the title earned at this mastered count */
+export function ackTitle(at: number) {
+  if ((state.titleAt ?? 0) < at) update((p) => ({ ...p, titleAt: at }))
+}
+
+/** Flags mastered (answered right 3+ times in a row) */
+export const masteredCount = (p: Progress, codes: readonly string[]) => codes.filter((c) => isMastered(p.countries[c])).length
 
 export function resetProgress() {
   update((p) => ({ ...fresh(), settings: p.settings, theme: p.theme }))

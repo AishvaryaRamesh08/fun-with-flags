@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Navigate } from '../App'
 import { Icon, type IconName } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { STATS, pick } from '../game/persona'
+import { STATS, TITLES, pick, titleFor } from '../game/persona'
 import { TopBar } from '../components/TopBar'
 import { CONTINENTS } from '../data/types'
 import { ALL_COUNTRIES } from '../game/engine'
@@ -14,10 +14,10 @@ const QUIZ_MODES: Mode[] = ['flag-to-name', 'name-to-flag', 'type-it', 'capital'
 
 /** Preview colours for the theme picker: background, accent, text */
 const THEMES: { id: ThemeName; label: string; colors: [string, string, string] }[] = [
-  { id: 'paper', label: 'Paper', colors: ['#f3ebde', '#b8461a', '#1d1812'] },
-  { id: 'clay', label: 'Clay', colors: ['#1a1918', '#e07b55', '#f2efe8'] },
-  { id: 'amber', label: 'Amber', colors: ['#0b0805', '#ffa62b', '#ffd9a3'] },
-  { id: 'phosphor', label: 'Phosphor', colors: ['#060b07', '#3dff73', '#d2ffdc'] },
+  { id: 'tangerine', label: 'Tangerine', colors: ['#fff7ef', '#ee6a12', '#3b271a'] },
+  { id: 'sky', label: 'Sky', colors: ['#f2f9ff', '#1c8fdc', '#142b40'] },
+  { id: 'bubblegum', label: 'Bubblegum', colors: ['#fff4f8', '#e24b8b', '#3d1d2b'] },
+  { id: 'night', label: 'Night', colors: ['#121e28', '#ff8c3a', '#f1f5f8'] },
 ]
 
 export function Stats({ navigate }: { navigate: Navigate }) {
@@ -26,6 +26,8 @@ export function Stats({ navigate }: { navigate: Navigate }) {
   const [statsLine] = useState(() =>
     p.gamesPlayed ? pick([...STATS, `${ALL_COUNTRIES.filter((c) => isMastered(p.countries[c.code])).length} flags mastered. I had all 195 by age six.`]) : 'No games yet. Your record is as blank as a white flag.',
   )
+  const mastered = ALL_COUNTRIES.filter((c) => isMastered(p.countries[c.code])).length
+  const title = titleFor(mastered)
   const seen = Object.values(p.countries)
   const answers = seen.reduce((n, c) => n + c.seen, 0)
   const right = seen.reduce((n, c) => n + c.correct, 0)
@@ -71,6 +73,26 @@ export function Stats({ navigate }: { navigate: Navigate }) {
         <p className="mt-3 text-xs text-muted">A flag is mastered after 3 correct answers in a row.</p>
       </section>
 
+      <section className="card p-4">
+        <h2 className="display mb-3 text-xl">Titles</h2>
+        <ol className="flex flex-col gap-1.5">
+          {TITLES.map((t) => {
+            const earned = mastered >= t.at
+            const current = t === title
+            return (
+              <li
+                key={t.at}
+                className={`flex items-baseline justify-between gap-3 text-sm ${earned ? '' : 'text-muted'} ${current ? 'font-bold text-accent' : ''}`}
+              >
+                <span>{earned ? t.name : '???'}{current && ' (you)'}</span>
+                <span className="shrink-0 font-cond text-xs uppercase tabular-nums">{t.at} flags</span>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="mt-3 text-xs text-muted">“{title.roast}”</p>
+      </section>
+
       <section className="card overflow-x-auto p-4">
         <h2 className="display mb-2 flex items-center gap-2 text-xl"><Icon name="trophy" className="text-accent" /> Best scores</h2>
         <p className="mb-2 text-xs text-muted">All continents. Filtered rounds show their own best on the game setup screen.</p>
@@ -113,16 +135,16 @@ export function Stats({ navigate }: { navigate: Navigate }) {
                 role="radio"
                 aria-checked={p.theme === t.id}
                 onClick={() => setTheme(t.id)}
-                className={`tile flex flex-col items-center gap-1.5 p-1.5 ${p.theme === t.id ? '!border-accent' : ''}`}
+                className={`tile flex flex-col items-center gap-1.5 p-1.5 ${p.theme === t.id ? 'is-selected' : ''}`}
               >
                 <span
                   aria-hidden
-                  className="flex h-10 w-full items-center justify-center rounded-[2px] font-display text-2xl"
+                  className="flex h-10 w-full items-center justify-center gap-1 rounded-[10px] font-display text-lg font-black"
                   style={{ background: t.colors[0], color: t.colors[2] }}
                 >
-                  <span style={{ color: t.colors[1] }}>&gt;</span>_
+                  Aa <span className="h-3.5 w-3.5 rounded-full" style={{ background: t.colors[1] }} />
                 </span>
-                <span className="font-cond text-[11px] uppercase">{t.label}</span>
+                <span className="text-xs font-extrabold">{t.label}</span>
               </button>
             ))}
           </div>
@@ -137,7 +159,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
                 role="radio"
                 aria-checked={(p.settings.pace ?? DEFAULT_PACE) === id}
                 onClick={() => setPace(id)}
-                className={`tile flex h-20 flex-col items-center justify-center gap-0.5 px-1 ${(p.settings.pace ?? DEFAULT_PACE) === id ? 'is-right' : ''}`}
+                className={`tile flex h-20 flex-col items-center justify-center gap-0.5 px-1 ${(p.settings.pace ?? DEFAULT_PACE) === id ? 'is-selected' : ''}`}
               >
                 <span className="mb-0.5 font-cond text-xs uppercase">{PACES[id].label}</span>
                 <span className="font-cond text-[11px] whitespace-nowrap opacity-80">
@@ -162,7 +184,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
       </section>
 
       <p className="text-center text-xs text-muted lg:col-span-2">
-        Flags from flag-icons · Icons from Pixelarticons · Country data from mledoze/countries
+        Flags from flag-icons · Icons from Lucide · Country data from mledoze/countries
       </p>
     </main>
   )
