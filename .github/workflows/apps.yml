@@ -1,0 +1,100 @@
+name: Build phone apps
+
+# Builds the Android APK and an unsigned iPhone app (.ipa) in the cloud, so no Android Studio or
+# Xcode is needed locally. On pull requests the files are attached to the run; on main they are also
+# published to the "apps-latest" release, where they can be downloaded straight to a phone.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run app:sync
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk FunWithFlags.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FunWithFlags-android
+          path: FunWithFlags.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run app:sync
+      - name: Build for iPhone (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr FunWithFlags-unsigned.ipa Payload
+      - name: Build for the iOS Simulator (smoke test)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Launch in a simulator and check it opens
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E "iPhone" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl install "$DEVICE" build-sim/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$DEVICE" io.github.aishvaryaramesh08.funwithflags
+          sleep 15
+          xcrun simctl io "$DEVICE" screenshot ios-simulator.png
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -q funwithflags && echo "App is running"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FunWithFlags-ios
+          path: |
+            FunWithFlags-unsigned.ipa
+            ios-simulator.png
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Publish to the apps-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release view apps-latest --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create apps-latest --repo "$REPO" --prerelease --title "Fun with Flags apps" \
+              --notes "Latest Android APK and unsigned iPhone app, rebuilt on every change to main."
+          gh release upload apps-latest --repo "$REPO" --clobber \
+            FunWithFlags-android/FunWithFlags.apk FunWithFlags-ios/FunWithFlags-unsigned.ipa
