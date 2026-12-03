@@ -11,7 +11,6 @@ const svg = await page.evaluate(() => {
   s.removeAttribute('class')
   return s.outerHTML.replaceAll('var(--color-accent)', '#b8461a')
 })
-const fonts = `@font-face{font-family:VT;src:url(http://localhost:4175/fun-with-flags/assets/${await page.evaluate(() => [...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}).map(r=>r.cssText).find(t=>t.includes('VT323'))?.match(/vt323[^)]*\.woff2/)?.[0] ?? '')})}`
 const make = async (name, w, h, body) => {
   const p = await browser.newPage({ viewport: { width: w, height: h } })
   await p.setContent(`<html><body style="margin:0;width:${w}px;height:${h}px;overflow:hidden">${body}</body></html>`)
