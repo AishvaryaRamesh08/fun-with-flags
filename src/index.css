@@ -275,6 +275,31 @@ body {
 @keyframes cut-slump {
   to { transform: translateY(3px) rotate(-2deg); }
 }
+/* Poking him: a quick paper "boing" on top of his mood animation; a little squash while pressed */
+.mascot-poke {
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mascot-poke:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.mascot-poke > svg {
+  transition: transform 120ms ease-out;
+}
+.mascot-poke:active > svg {
+  transform: scale(0.94) rotate(-2deg);
+}
+.cutout-poked {
+  animation: cut-boing 0.36s steps(3);
+  transform-origin: 50% 100%;
+}
+@keyframes cut-boing {
+  30% { transform: scaleY(0.9) scaleX(1.05); }
+  70% { transform: scaleY(1.04) rotate(3deg); }
+}
 .panda-bubble {
   animation: pop 0.2s ease-out;
   transform-origin: 0 100%;

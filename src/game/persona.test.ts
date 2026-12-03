@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countryByCode } from './engine'
 import { ALL_COUNTRIES } from './engine'
-import { ALL_LINES, distanceKm, pick, resultLine, rightLine, typeItForgiven, wrongLine } from './persona'
+import { ALL_LINES, IDLE, TITLES, distanceKm, gradeFor, nextTitle, pick, pokeLine, reportCard, resultLine, rightLine, titleFor, typeItForgiven, wrongLine } from './persona'
 
 const c = (code: string) => countryByCode(code)!
 
@@ -83,5 +83,42 @@ describe('Moonpie persona', () => {
   it('measures distances sensibly', () => {
     expect(distanceKm(c('FR'), c('DE'))).toBeLessThan(1500)
     expect(distanceKm(c('PE'), c('MN'))).toBeGreaterThan(10000)
+  })
+})
+
+describe('Moonpie extras', () => {
+  it('gets more irritated the more you poke him', () => {
+    const levels = Array.from({ length: 14 }, () => pokeLine().level)
+    expect(levels.slice(0, 3)).toEqual([0, 0, 0])
+    expect(levels[3]).toBe(1)
+    expect(levels.at(-1)).toBe(3) // tops out at the last tier
+    expect(levels).toEqual([...levels].sort((a, b) => a - b))
+  })
+
+  it('titles cover 0–195 in order and the next title is always ahead', () => {
+    expect(titleFor(0).name).toBe('Flag Toddler')
+    expect(titleFor(4).name).toBe('Flag Toddler')
+    expect(titleFor(5).name).toBe('Vexillological Embryo')
+    expect(titleFor(195).at).toBe(195)
+    expect(nextTitle(195)).toBeNull()
+    for (let m = 0; m < 195; m++) expect(nextTitle(m)!.at).toBeGreaterThan(m)
+    for (const t of TITLES) expect(t.roast.length, t.roast).toBeLessThanOrEqual(140)
+  })
+
+  it('report card grades and lists what needs work', () => {
+    expect(gradeFor(100)).toBe('A+')
+    expect(gradeFor(90)).toBe('A')
+    expect(gradeFor(59)).toBe('D')
+    expect(gradeFor(10)).toBe('F')
+    const card = reportCard({ pct: 70, correct: 7, total: 10, bestStreak: 4, missed: [c('RO'), c('TD'), c('ID'), c('MC')] })
+    expect(card.grade).toBe('C')
+    expect(card.rows.find((r) => r.label === 'Needs work')!.note).toBe('Romania, Chad, Indonesia')
+    expect(card.note.length).toBeLessThanOrEqual(140)
+    const clean = reportCard({ pct: 100, correct: 10, total: 10, bestStreak: 10, missed: [] })
+    expect(clean.rows.find((r) => r.label === 'Needs work')!.mark).toBe('–')
+  })
+
+  it('idle lines are short enough for the bubble', () => {
+    for (const l of IDLE) expect(l.length, l).toBeLessThanOrEqual(140)
   })
 })

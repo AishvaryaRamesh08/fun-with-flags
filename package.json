@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "data:build": "tsx scripts/build-data.ts",
     "data:validate": "tsx scripts/validate-data.ts",
-    "test": "vitest run",
+    "test": "vitest run --dir src",
     "e2e": "playwright test",
     "app:sync": "vite build --mode native && cap sync",
     "app:ios": "npm run app:sync && cap open ios",

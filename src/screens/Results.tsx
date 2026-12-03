@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Navigate } from '../App'
 import { Confetti } from '../components/Confetti'
 import { Flag } from '../components/Flag'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { RESULT_MOOD, resultLine, resultTier } from '../game/persona'
+import { RESULT_MOOD, reportCard, resultLine, resultTier, titleFor } from '../game/persona'
+import { ALL_COUNTRIES } from '../game/engine'
+import { ackTitle, getProgress, isMastered } from '../store/progress'
 import { DIFFICULTY_INFO, MODE_INFO } from '../game/types'
 import type { GameResult } from './Play'
 
@@ -17,13 +19,45 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
   const mood = RESULT_MOOD[tier]
   // Chosen once for this results screen (he never praises, even a perfect score)
   const [message] = useState(() => resultLine(tier, blitz))
+  const [card] = useState(() => reportCard({ pct: answered > 0 ? pct : 0, correct, total: blitz ? answered : total, bestStreak, missed }))
+  // A new title earned this round: Moonpie announces it (once) instead of his usual verdict
+  const [newTitle] = useState(() => {
+    const p = getProgress()
+    const t = titleFor(ALL_COUNTRIES.filter((c) => isMastered(p.countries[c.code])).length)
+    return t.at > (p.titleAt ?? 0) ? t : null
+  })
+  useEffect(() => {
+    if (newTitle) ackTitle(newTitle.at)
+  }, [newTitle])
+  const [shared, setShared] = useState<'idle' | 'copied'>('idle')
+  const share = async () => {
+    const text = `Fun with Flags report card: ${card.grade} (${correct}/${blitz ? answered : total}). Moonpie says: “${card.note}”`
+    const url = 'https://aishvaryaramesh08.github.io/fun-with-flags/'
+    try {
+      if (navigator.share) await navigator.share({ title: 'Fun with Flags', text, url })
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`)
+        setShared('copied')
+      }
+    } catch {
+      /* share sheet dismissed */
+    }
+  }
+  const rows = settings.mode === 'type-it' ? card.rows.filter((r) => r.label !== 'Best streak') : card.rows
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pb-4">
       {(pct >= 70 || (newBest && pct >= 40)) && <Confetti />}
       <div className="pt-2">
-        <Mascot mood={mood} size={132} say={message} />
+        <Mascot mood={newTitle ? 'eyeroll' : mood} size={132} say={newTitle ? newTitle.roast : message} />
       </div>
+
+      {newTitle && (
+        <section className="card pop-in border-accent p-4 text-center" aria-live="polite">
+          <p className="font-cond text-xs text-muted uppercase">New title unlocked</p>
+          <p className="display text-2xl leading-tight text-accent">{newTitle.name}</p>
+        </section>
+      )}
 
       <section className="card p-5 text-center">
         <p className="font-cond text-sm text-muted uppercase">
@@ -46,6 +80,30 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
           {settings.mode !== 'type-it' && <span className="chip"><Icon name="fire" /> Best streak {bestStreak}</span>}
           {newBest && <span className="chip pop-in" aria-pressed="true"><Icon name="trophy" /> New best</span>}
         </div>
+      </section>
+
+      <section className="card p-4" aria-label="Moonpie’s report card">
+        <div className="mb-3 flex items-center gap-4">
+          <span className="display grid h-16 w-16 shrink-0 place-items-center rounded-full border-4 border-accent text-3xl text-accent" aria-label={`Grade ${card.grade}`}>
+            {card.grade}
+          </span>
+          <div className="min-w-0">
+            <h2 className="display text-xl">Report card</h2>
+            <p className="text-sm leading-snug text-muted">{card.note}</p>
+          </div>
+        </div>
+        <dl className="flex flex-col">
+          {rows.map((r) => (
+            <div key={r.label} className="grid grid-cols-[6.5rem_3rem_1fr] items-baseline gap-2 border-t border-line py-2 text-sm">
+              <dt className="font-cond uppercase">{r.label}</dt>
+              <dd className="font-bold tabular-nums text-accent">{r.mark}</dd>
+              <dd className="min-w-0 text-muted">{r.note}</dd>
+            </div>
+          ))}
+        </dl>
+        <button className="chip mt-2 text-sm" onClick={share}>
+          <Icon name="share" /> {shared === 'copied' ? 'Copied' : 'Share report card'}
+        </button>
       </section>
 
       <div className="grid grid-cols-2 gap-3">

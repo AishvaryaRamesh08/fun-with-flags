@@ -28,6 +28,8 @@ export interface Progress {
   lastSettings: GameSettings | null
   settings: { sound: boolean; vibration: boolean; pace?: Pace }
   theme: ThemeName
+  /** Mastered count of the highest title Moonpie has already announced (titles in game/persona.ts) */
+  titleAt?: number
 }
 
 const KEY = 'fun-with-flags:v1'
@@ -163,6 +165,14 @@ export function setSetting(key: 'sound' | 'vibration', value: boolean) {
 export function setTheme(theme: ThemeName) {
   update((p) => ({ ...p, theme }))
 }
+
+/** Remember that Moonpie has announced the title earned at this mastered count */
+export function ackTitle(at: number) {
+  if ((state.titleAt ?? 0) < at) update((p) => ({ ...p, titleAt: at }))
+}
+
+/** Flags mastered (answered right 3+ times in a row) */
+export const masteredCount = (p: Progress, codes: readonly string[]) => codes.filter((c) => isMastered(p.countries[c])).length
 
 export function resetProgress() {
   update((p) => ({ ...fresh(), settings: p.settings, theme: p.theme }))

@@ -69,11 +69,11 @@ export async function waitForQuestion(page: Page) {
   await expect(page.locator('main section .grid > button[disabled]')).toHaveCount(0)
 }
 
-export async function answer(page: Page, correct: boolean) {
+export async function answer(page: Page, correct: boolean, { confirm = true } = {}) {
   await waitForQuestion(page)
   const counterBefore = await page.locator('header').textContent()
   await page.keyboard.press(String(await optionIndex(page, correct)))
   await expect(page.locator('main section .grid > button.is-right')).toHaveCount(1)
-  await page.keyboard.press('Enter') // skip the reading pause
+  if (confirm) await page.keyboard.press('Enter') // skip the reading pause
   return counterBefore
 }

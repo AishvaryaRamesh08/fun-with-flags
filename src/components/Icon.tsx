@@ -28,6 +28,7 @@ import i_settings from 'pixelarticons/svg/sliders.svg?raw'
 import i_sound from 'pixelarticons/svg/volume-3.svg?raw'
 import i_vibrate from 'pixelarticons/svg/vibrate.svg?raw'
 import i_trash from 'pixelarticons/svg/trash.svg?raw'
+import i_share from 'pixelarticons/svg/share.svg?raw'
 import i_flag from 'pixelarticons/svg/flag.svg?raw'
 import i_search from 'pixelarticons/svg/search.svg?raw'
 import i_keyboard from 'pixelarticons/svg/keyboard.svg?raw'
@@ -50,6 +51,7 @@ const ICONS = {
   grid: i_grid,
   earth: i_earth,
   star: i_star,
+  share: i_share,
   down: i_down,
   up: i_up,
   prev: i_prev,

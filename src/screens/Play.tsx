@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
 import type { Country } from '../data/types'
 import { blitzPoints, buildBlitz, buildQuiz } from '../game/engine'
-import { BLITZ, pick, rightLine, wrongLine } from '../game/persona'
+import { BLITZ, IDLE, pick, rightLine, wrongLine } from '../game/persona'
 import { BLITZ_SECONDS, type GameSettings, type Question } from '../game/types'
 import { answerPauseMs, bestKey, blitzKey, getProgress, recordAnswer, recordGame } from '../store/progress'
 
@@ -29,6 +29,9 @@ interface Answer {
   chosen?: string
   correct: boolean
 }
+
+/** Seconds on one question before Moonpie starts nagging (then again at twice that) */
+const IDLE_AFTER_MS = 9000
 
 export function Play({ settings, navigate }: { settings: GameSettings; navigate: Navigate }) {
   const blitz = settings.mode === 'blitz'
@@ -127,6 +130,22 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
     }, 200)
     return () => clearInterval(id)
   }, [blitz, finish])
+
+  // Sitting on a question for a while: Moonpie gets bored (not in Blitz, where the clock already nags)
+  useEffect(() => {
+    if (blitz || answer) return
+    const said = new Set<string>()
+    const nag = () => {
+      const fresh = IDLE.filter((l) => !said.has(l))
+      const l = pick(fresh)
+      said.add(l)
+      setLine(l)
+      setMood('eyeroll')
+      setReaction((r) => r + 1)
+    }
+    const timers = [setTimeout(nag, IDLE_AFTER_MS), setTimeout(nag, IDLE_AFTER_MS * 2)]
+    return () => timers.forEach(clearTimeout)
+  }, [blitz, answer, qid])
 
   /** Swaps in the next question (or ends the game). Called once the old card has swished away. */
   const advance = useCallback(() => {

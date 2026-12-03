@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Navigate } from '../App'
 import { Icon, type IconName } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { STATS, pick } from '../game/persona'
+import { STATS, TITLES, pick, titleFor } from '../game/persona'
 import { TopBar } from '../components/TopBar'
 import { CONTINENTS } from '../data/types'
 import { ALL_COUNTRIES } from '../game/engine'
@@ -26,6 +26,8 @@ export function Stats({ navigate }: { navigate: Navigate }) {
   const [statsLine] = useState(() =>
     p.gamesPlayed ? pick([...STATS, `${ALL_COUNTRIES.filter((c) => isMastered(p.countries[c.code])).length} flags mastered. I had all 195 by age six.`]) : 'No games yet. Your record is as blank as a white flag.',
   )
+  const mastered = ALL_COUNTRIES.filter((c) => isMastered(p.countries[c.code])).length
+  const title = titleFor(mastered)
   const seen = Object.values(p.countries)
   const answers = seen.reduce((n, c) => n + c.seen, 0)
   const right = seen.reduce((n, c) => n + c.correct, 0)
@@ -69,6 +71,26 @@ export function Stats({ navigate }: { navigate: Navigate }) {
           })}
         </ul>
         <p className="mt-3 text-xs text-muted">A flag is mastered after 3 correct answers in a row.</p>
+      </section>
+
+      <section className="card p-4">
+        <h2 className="display mb-3 text-xl">Titles</h2>
+        <ol className="flex flex-col gap-1.5">
+          {TITLES.map((t) => {
+            const earned = mastered >= t.at
+            const current = t === title
+            return (
+              <li
+                key={t.at}
+                className={`flex items-baseline justify-between gap-3 text-sm ${earned ? '' : 'text-muted'} ${current ? 'font-bold text-accent' : ''}`}
+              >
+                <span>{earned ? t.name : '???'}{current && ' (you)'}</span>
+                <span className="shrink-0 font-cond text-xs uppercase tabular-nums">{t.at} flags</span>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="mt-3 text-xs text-muted">“{title.roast}”</p>
       </section>
 
       <section className="card overflow-x-auto p-4">

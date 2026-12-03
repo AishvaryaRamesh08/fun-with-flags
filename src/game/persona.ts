@@ -376,3 +376,87 @@ export const ALL_LINES: string[] = [
 ]
 /** Templates (lengths are checked after filling, with a fallback) */
 export const TEMPLATES: string[] = [...RIGHT_SPECIFIC, ...Object.values(WRONG_SPECIFIC).flat()]
+
+// ---------------------------------------------------------------- Poking Moonpie
+
+/** Tapping Moonpie: he gets more irritated with every poke in a session */
+const POKE = [
+  ['Do not touch the cut-out.', 'Hands off. I’m laminated in spirit.', 'That’s my good side. Both are.'],
+  ['Again? Fascinating. You’re testing whether paper has feelings.', 'Please stop poking me and start knowing flags.', 'I bruise in theory.'],
+  ['This is assault on stationery.', 'One more and I’m filing a complaint with the Paper Rights Commission.', 'I will remember this. I remember everything.'],
+  ['I will fold you.', 'Fine. You win. Your prize is my contempt.', 'At this rate you’ll master poking before you master flags.'],
+] as const
+let pokes = 0
+/** A line for the next poke (escalates; resets on reload) */
+export function pokeLine(): { line: string; level: number } {
+  pokes++
+  const level = Math.min(POKE.length - 1, Math.floor((pokes - 1) / 3))
+  return { line: pick(POKE[level]), level }
+}
+
+// ---------------------------------------------------------------- Waiting on you
+
+/** You've been staring at a question for a while */
+export const IDLE = [
+  'Any decade now.',
+  'Take your time. The flag isn’t going anywhere. Unlike my patience.',
+  'I’ve aged visibly. On paper.',
+  'Hint: staring harder does not count as studying.',
+  'Shall I hum something while you buffer?',
+  'Continents have drifted less slowly.',
+] as const
+
+// ---------------------------------------------------------------- Titles you earn
+
+/** Sarcastic titles by flags mastered (3 right in a row). Each unlock comes with a roast. */
+export const TITLES = [
+  { at: 0, name: 'Flag Toddler', roast: 'Everyone starts somewhere. You started below that.' },
+  { at: 5, name: 'Vexillological Embryo', roast: 'Five flags. You’re technically alive in this field.' },
+  { at: 15, name: 'Tolerable Amateur', roast: 'Fifteen flags. I’ve upgraded you from “concern” to “mild concern.”' },
+  { at: 40, name: 'Mildly Competent', roast: 'Forty flags. Don’t let it go to your head; there’s plenty of room.' },
+  { at: 80, name: 'Suspiciously Informed', roast: 'Eighty flags. Either you’re learning or you’ve been reading my notes.' },
+  { at: 120, name: 'Junior Vexillologist', roast: 'One hundred twenty. I’m legally required to call you a colleague. Junior.' },
+  { at: 160, name: 'Almost Moonpie', roast: 'One sixty. You can see the summit. I’m standing on it, waving smugly.' },
+  { at: 195, name: 'Moonpie’s Equal (He Disputes This)', roast: 'All 195. I’ve reviewed the results and found them… correct. This changes nothing.' },
+] as const
+export type Title = (typeof TITLES)[number]
+export const titleFor = (mastered: number): Title => [...TITLES].reverse().find((t) => mastered >= t.at)!
+export const nextTitle = (mastered: number): Title | null => TITLES.find((t) => t.at > mastered) ?? null
+
+// ---------------------------------------------------------------- Report card
+
+export interface ReportCard {
+  grade: string
+  /** One short teacher's remark per row */
+  rows: { label: string; mark: string; note: string }[]
+  note: string
+}
+
+const GRADE_NOTES: Record<string, string[]> = {
+  'A+': ['Flawless. Suspicious. I’ll be checking your sleeves for notes.', 'Top marks. Don’t frame it; frames are for people who peaked.'],
+  A: ['Excellent, by your standards. Mine remain unbothered.', 'Nearly perfect. The “nearly” is doing a lot of work.'],
+  B: ['Good. Not great. Good is what great says to be polite.', 'Solid work. Like a B-movie: watchable, forgettable.'],
+  C: ['Average. Statistically, that’s the most crowded place to be.', 'C for “Could do better.” Also for “Concerning.”'],
+  D: ['Below average, above catastrophe. A narrow ledge.', 'D. The letter grade equivalent of a shrug.'],
+  F: ['F. Fortunately, flags don’t have feelings. I do.', 'Fail. But a memorable fail. I’ll be telling people.'],
+}
+
+export function gradeFor(pct: number): string {
+  return pct === 100 ? 'A+' : pct >= 90 ? 'A' : pct >= 75 ? 'B' : pct >= 60 ? 'C' : pct >= 40 ? 'D' : 'F'
+}
+
+/** Moonpie's report card for a finished round */
+export function reportCard(r: { pct: number; correct: number; total: number; bestStreak: number; missed: Country[]; seconds?: number }): ReportCard {
+  const grade = gradeFor(r.pct)
+  const worst = r.missed.slice(0, 3).map((c) => c.name)
+  const rows = [
+    { label: 'Accuracy', mark: `${r.pct}%`, note: r.pct >= 90 ? 'Annoyingly precise.' : r.pct >= 60 ? 'Inconsistent, like your Wi-Fi.' : 'Theoretical at best.' },
+    { label: 'Best streak', mark: String(r.bestStreak), note: r.bestStreak >= 5 ? 'Briefly, you were competent.' : r.bestStreak >= 2 ? 'A streak, technically.' : 'A puddle, not a streak.' },
+    {
+      label: 'Needs work',
+      mark: worst.length ? String(r.missed.length) : '–',
+      note: worst.length ? worst.join(', ') : 'Nothing. I checked twice. Then a third time, out of spite.',
+    },
+  ]
+  return { grade, rows, note: pick(GRADE_NOTES[grade]) }
+}
