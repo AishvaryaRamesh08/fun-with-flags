@@ -37,6 +37,7 @@ Played on phones first (one-handed, portrait, short sessions), also on desktop. 
 
 - Name: Fun with Flags.
 - Mascot: Moonpie, an original paper cut-out cartoon (lanky, side-parted hair, T-shirt with a pennant emblem). He is the highlight of the product. Persona: smug, pedantic vexillology genius in the spirit of a Sheldon Cooper-style character, without the show's catchphrases, likeness or name. Dry deadpan, zero compliments, no emojis, no swearing. Humor should keep getting funnier.
+- Look (chosen 2026-12): the category canon, Duolingo-level polish, straight and friendly. Brand color is never green: orange by default, with light-blue and baby-pink themes and a dark Night theme. Green only marks a correct answer.
 - Moonpie's lines live in src/game/persona.ts; lines stay under 140 characters.
 
 ## Evidence on Hand

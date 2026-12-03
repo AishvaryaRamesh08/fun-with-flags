@@ -251,14 +251,14 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
           return (
             <li
               key={c.code}
-              className={`card flex flex-col gap-2 p-2 ${isSolved ? '!border-accent' : revealed ? '!border-wrong' : ''} ${
+              className={`card flex flex-col gap-2 p-2 ${isSolved ? '!border-right' : revealed ? '!border-wrong' : ''} ${
                 wrongCode === c.code ? 'shake' : ''
               }`}
             >
               <Flag country={c} variant="thumb" revealName={isSolved || revealed} />
               {isSolved || revealed ? (
                 <p
-                  className={`flex h-11 items-center justify-center rounded-[10px] px-1 text-center font-cond leading-tight uppercase ${c.name.length > 24 ? 'text-[11px]' : 'text-sm'} ${
+                  className={`flex h-11 items-center justify-center rounded-[10px] px-1 text-center font-extrabold leading-tight ${c.name.length > 24 ? 'text-[11px]' : 'text-sm'} ${
                     isSolved ? 'pop-in bg-accent text-on-accent' : 'bg-wrong-dim text-wrong'
                   }`}
                 >

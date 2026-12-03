@@ -13,7 +13,8 @@ export interface CountryProgress {
   mistakes: number
 }
 
-export type ThemeName = 'clay' | 'amber' | 'phosphor' | 'paper'
+export type ThemeName = 'tangerine' | 'sky' | 'bubblegum' | 'night'
+const THEME_NAMES: ThemeName[] = ['tangerine', 'sky', 'bubblegum', 'night']
 
 export interface Progress {
   version: 1
@@ -43,13 +44,19 @@ const fresh = (): Progress => ({
   dayStreak: { count: 0, lastDay: '' },
   lastSettings: null,
   settings: { sound: true, vibration: true, pace: 'quick' },
-  theme: 'paper',
+  theme: 'tangerine',
 })
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...fresh(), ...JSON.parse(raw) }
+    if (raw) {
+      const saved = { ...fresh(), ...JSON.parse(raw) } as Progress
+      // Themes from the old retro look map to the new default
+      const old = saved.theme as string
+      if (!THEME_NAMES.includes(saved.theme)) saved.theme = ['clay', 'amber', 'phosphor'].includes(old) ? 'night' : 'tangerine'
+      return saved
+    }
   } catch {
     /* private mode or corrupt data: start fresh */
   }

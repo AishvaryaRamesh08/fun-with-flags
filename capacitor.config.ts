@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   appId: 'io.github.aishvaryaramesh08.funwithflags',
   appName: 'Fun with Flags',
   webDir: 'dist-native',
-  backgroundColor: '#f3ebde',
+  backgroundColor: '#fff7ef',
   ios: {
     // The page handles the notch and home indicator itself (env(safe-area-inset-*))
     contentInset: 'never',
@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 3000, // upper bound; the app hides it as soon as the first screen draws
       launchAutoHide: true,
-      backgroundColor: '#f3ebde',
+      backgroundColor: '#fff7ef',
       showSpinner: false,
     },
   },

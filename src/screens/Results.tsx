@@ -95,7 +95,7 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
         <dl className="flex flex-col">
           {rows.map((r) => (
             <div key={r.label} className="grid grid-cols-[6.5rem_3rem_1fr] items-baseline gap-2 border-t border-line py-2 text-sm">
-              <dt className="font-cond uppercase">{r.label}</dt>
+              <dt className="font-extrabold">{r.label}</dt>
               <dd className="font-bold tabular-nums text-accent">{r.mark}</dd>
               <dd className="min-w-0 text-muted">{r.note}</dd>
             </div>
@@ -130,7 +130,7 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
                   <Flag country={c} revealName variant="thumb" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-cond text-sm leading-tight uppercase">
+                  <p className="font-extrabold leading-tight">
                     {c.name} <span className="text-accent">· {c.capitals[0]}</span>
                   </p>
                   <p className="text-xs leading-snug text-muted"><Icon name="hint" className="text-accent" /> {c.hint}</p>

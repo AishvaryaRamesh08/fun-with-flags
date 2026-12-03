@@ -32,19 +32,17 @@ export function Home({ navigate }: { navigate: Navigate }) {
           </button>
         </div>
         <h1 className="display text-[2.15rem] whitespace-nowrap md:text-5xl">
-          <span className="text-accent">&gt;</span> <Typewriter text="Fun with Flags" speed={45} />
+          <Typewriter text="Fun with Flags" speed={45} />
         </h1>
       </header>
 
-      <Mascot mood="wave" size={124} say={firstVisit ? FIRST_VISIT : undefined} />
+      <Mascot mood="wave" size={140} say={firstVisit ? FIRST_VISIT : undefined} />
 
       <section className="card p-4">
-        <p className="font-cond text-xs text-muted uppercase">Your title</p>
-        <p className="display mb-3 text-2xl leading-tight text-accent">{title.name}</p>
-        <div className="mb-2 flex items-baseline justify-between font-cond text-lg uppercase">
-          <span>Flags mastered</span>
-          <span className="text-accent">
-            {mastered} / {ALL_COUNTRIES.length}
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <p className="display text-2xl text-accent" title="Your title">{title.name}</p>
+          <span className="shrink-0 font-extrabold text-muted">
+            {mastered} / {ALL_COUNTRIES.length} mastered
           </span>
         </div>
         <div className="bar">

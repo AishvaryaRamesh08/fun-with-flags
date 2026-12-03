@@ -18,7 +18,7 @@ export const nativeHaptics = {
 /** Status bar icons dark on light themes (Paper), light on dark themes; bar colour matches the page on Android */
 export function syncStatusBar(theme: string, background: string) {
   if (!isNativeApp) return
-  const light = theme === 'paper'
+  const light = theme !== 'night'
   StatusBar.setStyle({ style: light ? Style.Light : Style.Dark }).catch(() => {})
   if (Capacitor.getPlatform() === 'android') StatusBar.setBackgroundColor({ color: background }).catch(() => {})
 }

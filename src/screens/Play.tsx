@@ -312,7 +312,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
     return (
       <section className="flex flex-col gap-4">
         <div className="card flex min-h-28 flex-col items-center justify-center px-4 py-4 text-center">
-          <p className="font-cond text-sm text-muted uppercase">Find the flag of</p>
+          <p className="text-sm text-muted">Find the flag of</p>
           <p className={`display line-clamp-2 ${country.name.length > 24 ? 'text-3xl' : 'text-4xl'}`}>{country.name}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -326,7 +326,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
             >
               <Flag country={o} revealName={!!answer} variant="thumb" />
               {/* Name slot is always there (empty until answered) so tiles never change size */}
-              <span className={`flex h-9 items-center justify-center font-cond leading-tight uppercase ${o.name.length > 24 ? 'text-[11px]' : 'text-sm'}`}>
+              <span className={`flex h-9 items-center justify-center font-extrabold leading-tight ${o.name.length > 24 ? 'text-[11px]' : 'text-sm'}`}>
                 <span className="line-clamp-2">
                   {answer && (
                     <>
@@ -349,7 +349,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
         <Flag country={country} revealName={!!answer} />
       </div>
       <div className="flex flex-col gap-4">
-      <p className="text-center font-cond text-xl uppercase">
+      <p className="display text-center text-2xl">
         {kind === 'capital' ? (
           <>
             Capital of <span className="text-accent">{country.name}</span>?
@@ -365,7 +365,7 @@ function QuestionView({ question, answer, onAnswer }: { question: Question; answ
             key={o.code}
             onClick={() => choose(o)}
             disabled={!!answer}
-            className={`tile flex h-16 items-center justify-center px-3 text-center font-cond text-xl leading-tight uppercase disabled:active:scale-100 ${optionClass(o)}`}
+            className={`tile flex h-16 items-center justify-center px-3 text-center text-lg leading-tight font-extrabold disabled:active:scale-100 ${optionClass(o)}`}
           >
             {mark(o)}
             {kind === 'capital' ? o.capitals[0] : o.name}

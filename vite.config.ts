@@ -28,8 +28,8 @@ export default defineConfig(({ mode }) => ({
         name: 'Fun with Flags',
         short_name: 'Fun with Flags',
         description: 'Ad-free retro flag quiz game',
-        theme_color: '#f3ebde',
-        background_color: '#f3ebde',
+        theme_color: '#fff7ef',
+        background_color: '#fff7ef',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

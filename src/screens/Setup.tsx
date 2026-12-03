@@ -109,7 +109,7 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
                 aria-checked={difficulty === d}
                 onClick={() => chooseDifficulty(d)}
                 className={`tile flex min-h-20 flex-col items-center justify-center gap-1 px-2 py-2 ${
-                  difficulty === d ? 'is-right' : ''
+                  difficulty === d ? 'is-selected' : ''
                 }`}
               >
                 <span className="display text-xl">{DIFFICULTY_INFO[d].label}</span>
