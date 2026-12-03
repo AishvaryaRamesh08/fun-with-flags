@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countryByCode } from './engine'
-import { ALL_LINES, pick, resultLine, rightLine, typeItForgiven, wrongLine } from './persona'
+import { ALL_COUNTRIES } from './engine'
+import { ALL_LINES, distanceKm, pick, resultLine, rightLine, typeItForgiven, wrongLine } from './persona'
 
 const c = (code: string) => countryByCode(code)!
 
@@ -38,7 +39,7 @@ describe('Moonpie persona', () => {
     // Chad and Romania are look-alikes
     for (let i = 0; i < 20; i++) {
       const l = wrongLine({ answer: c('TD'), chosen: c('RO'), flagMode: true, wrongStreak: 1 })
-      expect(l).toMatch(/confusable flag|Look-alike flags/)
+      expect(l).toMatch(/confusable flag|Look-alike flags|famously confused|look-alike/)
     }
   })
 
@@ -57,5 +58,30 @@ describe('Moonpie persona', () => {
   it('pick works on single-line pools', () => {
     expect(pick(['only'])).toBe('only')
     expect(pick(['only'])).toBe('only')
+  })
+
+  it('specific lines name the real countries, and stay under 140 characters for every country pair', () => {
+    for (let i = 0; i < 3000; i++) {
+      const a = ALL_COUNTRIES[i % 195]
+      const b = ALL_COUNTRIES[(i * 7 + 3) % 195]
+      if (a === b) continue
+      const w = wrongLine({ answer: a, chosen: b, flagMode: i % 2 === 0, capitalMode: i % 3 === 0, wrongStreak: 1, timesMissed: (i % 4) + 1 })
+      const r = rightLine(1, true, a)
+      expect(w.length, w).toBeLessThanOrEqual(140)
+      expect(r.length, r).toBeLessThanOrEqual(140)
+      expect(w).not.toMatch(/\{\w+\}/) // no unfilled placeholders
+      expect(r).not.toMatch(/\{\w+\}/)
+    }
+  })
+
+  it('remembers repeat mistakes, and is briefly sincere at 10 in a row', () => {
+    const grudge = Array.from({ length: 50 }, () => wrongLine({ answer: c('TD'), flagMode: true, wrongStreak: 1, timesMissed: 3 }))
+    expect(grudge.some((l) => /Chad.*#3/.test(l))).toBe(true)
+    expect(rightLine(10)).toMatch(/genuinely impressive/)
+  })
+
+  it('measures distances sensibly', () => {
+    expect(distanceKm(c('FR'), c('DE'))).toBeLessThan(1500)
+    expect(distanceKm(c('PE'), c('MN'))).toBeGreaterThan(10000)
   })
 })

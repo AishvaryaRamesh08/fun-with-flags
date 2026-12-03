@@ -75,12 +75,46 @@ const STREAK_TWO = 'Two in a row. Careful, too much success might give you a per
 const STREAK_FIVE = 'Five in a row. Still not a PhD in vexillology, but cute effort.'
 
 /** After a correct answer; `streak` is the run including this answer */
-export function rightLine(streak: number, flagMode = true): string {
+/** Right answers that quote the actual country back at you (specific beats generic) */
+const RIGHT_SPECIFIC = [
+  '{a}. Correct. Its capital is {cap}, in case you were about to feel smart.',
+  'Yes, {a}. They pay in {cur}. You pay in luck.',
+  '{a}. Correct. Write it down before your brain garbage-collects it.',
+  'Correct: {a}. I’ll be updating your file from “hopeless” to “occasionally adequate.”',
+] as const
+const STREAK_THREE = 'Three in a row. A hat trick. Do not put it on your résumé.'
+/** Ten in a row: the one moment he almost means it (a flash of sincerity keeps the snark from wearing thin) */
+const STREAK_TEN = 'Ten in a row. …Fine. That was genuinely impressive. If you repeat that, I’ll deny it.'
+
+/** After a correct answer; `streak` is the run including this answer */
+export function rightLine(streak: number, flagMode = true, answer?: Country): string {
   if (streak === 2) return STREAK_TWO
+  if (streak === 3) return STREAK_THREE
   if (streak === 5) return STREAK_FIVE
-  if (streak >= 3 && chance(0.4)) return pick(STREAK)
+  if (streak === 10) return STREAK_TEN
+  if (streak >= 3 && chance(0.35)) return pick(STREAK)
+  if (answer && chance(0.3)) return fit(fill(pick(RIGHT_SPECIFIC), { a: answer.name, cap: answer.capitals[0], cur: answer.currency.name }), () => pick(RIGHT))
   return pick(flagMode ? RIGHT : RIGHT_NO_FLAG)
 }
+
+/** Fill {placeholders} in a template */
+function fill(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '')
+}
+/** Keep to the 140-character rule: long country names fall back to a general line */
+function fit(line: string, fallback: () => string) {
+  return line.length <= 140 ? line : fallback()
+}
+
+/** Rough distance between two countries' centres, in km */
+export function distanceKm(a: Country, b: Country) {
+  const toRad = (d: number) => (d * Math.PI) / 180
+  const [lat1, lon1] = a.latlng
+  const [lat2, lon2] = b.latlng
+  const h = Math.sin(toRad(lat2 - lat1) / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lon2 - lon1) / 2) ** 2
+  return Math.round((12742 * Math.asin(Math.sqrt(h))) / 100) * 100
+}
+const km = (n: number) => `${n.toLocaleString('en-US')} km`
 
 // ---------------------------------------------------------------- Wrong answers & confusables
 
@@ -126,10 +160,59 @@ export interface WrongContext {
   /** Wrong answers in a row, including this one */
   wrongStreak: number
   blitz?: boolean
+  /** How many times you've now missed this country, including this time (from your saved progress) */
+  timesMissed?: number
+  /** Capitals quiz */
+  capitalMode?: boolean
+}
+
+/** Templates that use what actually happened. {a} answer, {c} your pick, {km} distance, {n} times missed */
+const WRONG_SPECIFIC = {
+  near: [
+    '{c}? That’s {a}. Only {km} away. For you, practically a bullseye.',
+    'Wrong neighbour. That’s {a}; {c} is {km} down the road.',
+  ],
+  far: [
+    '{c} is {km} from {a}. You didn’t miss; you emigrated.',
+    '{a}, not {c}. A mere {km} apart. Basically the same, if you’re a satellite.',
+    'That’s {a}. You picked a country {km} away. Ambitious.',
+  ],
+  confusable: [
+    '{c} and {a}: famously confused. Now by you, too.',
+    'That’s {a}. {c} is the look-alike. Twins, different passports.',
+  ],
+  grudge: [
+    '{a} again. That’s miss #{n}. I’m naming it after you.',
+    '{a}. Mistake #{n} on this one. We’re on a first-name basis with this error.',
+    '{a}. Again. At #{n}, it stops being an accident and becomes a hobby.',
+  ],
+  capital: [
+    '{cap} is the capital of {a}. Yours, {ccap}, belongs to {c}. Different countries. Shocking.',
+    'No. {ccap} is in {c}. {a} keeps its government in {cap}.',
+  ],
+  hint: ['That’s {a}. Free lesson: {hint}', '{a}. Memorise this, it’s on the test: {hint}'],
 }
 
 /** After a wrong answer: reacts to what you actually picked where it can */
-export function wrongLine({ answer, chosen, flagMode, wrongStreak, blitz }: WrongContext): string {
+export function wrongLine(ctx: WrongContext): string {
+  const { answer, chosen, flagMode, blitz, timesMissed = 0, capitalMode } = ctx
+  const general = () => wrongLineGeneral(ctx)
+  const v = { a: answer.name, c: chosen?.name ?? '', cap: answer.capitals[0], ccap: chosen?.capitals[0] ?? '', n: String(timesMissed), hint: answer.hint }
+  // A grudge: he remembers flags you keep getting wrong
+  if (timesMissed >= 2 && chance(0.6)) return fit(fill(pick(WRONG_SPECIFIC.grudge), v), general)
+  if (chosen && capitalMode && chance(0.45)) return fit(fill(pick(WRONG_SPECIFIC.capital), v), general)
+  // A look-alike pick always gets a look-alike joke (named, or one of the general ones)
+  if (chosen && flagMode && answer.confusableWith.includes(chosen.code))
+    return chance(0.5) ? fit(fill(pick(WRONG_SPECIFIC.confusable), v), () => pick(WRONG_CONFUSABLE)) : pick(WRONG_CONFUSABLE)
+  if (chosen && chance(0.35)) {
+    const d = distanceKm(answer, chosen)
+    return fit(fill(pick(d < 1500 ? WRONG_SPECIFIC.near : WRONG_SPECIFIC.far), { ...v, km: km(Math.max(d, 100)) }), general)
+  }
+  if (flagMode && !blitz && chance(0.15)) return fit(fill(pick(WRONG_SPECIFIC.hint), v), general)
+  return general()
+}
+
+function wrongLineGeneral({ answer, chosen, flagMode, wrongStreak, blitz }: WrongContext): string {
   if (wrongStreak >= 2 && chance(0.4)) return WRONG_AGAIN
   if (blitz && chance(0.3)) return BLITZ_WRONG
   if (flagMode && chosen && answer.confusableWith.includes(chosen.code)) return pick(WRONG_CONFUSABLE)
@@ -289,5 +372,7 @@ export const ALL_LINES: string[] = [
   TYPE_IT.intro, TYPE_IT.orderAZ, TYPE_IT.orderRandom, ...TYPE_IT.clean, ...TYPE_IT.forgiven, ...TYPE_IT.wrong, ...TYPE_IT.gaveUp,
   ...Object.values(BLITZ).flat(), ...FLASHCARDS.study, ...FLASHCARDS.review, FLASHCARDS.reviewEmpty,
   SETUP.start, SETUP.mode, ...SETUP.continent, SETUP.difficulty, SETUP.hard, SETUP.count,
-  ...STATS, ...Object.values(RESULT).flat(),
+  ...STATS, ...Object.values(RESULT).flat(), STREAK_THREE, STREAK_TEN,
 ]
+/** Templates (lengths are checked after filling, with a fallback) */
+export const TEMPLATES: string[] = [...RIGHT_SPECIFIC, ...Object.values(WRONG_SPECIFIC).flat()]

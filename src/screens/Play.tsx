@@ -179,12 +179,14 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
     wrongRun.current = a.correct ? 0 : wrongRun.current + 1
     const flagMode = question.kind !== 'capital'
     const said = a.correct
-      ? rightLine(stats.streak + 1, flagMode)
+      ? rightLine(stats.streak + 1, flagMode, question.country)
       : wrongLine({
           answer: question.country,
           chosen: question.options.find((o) => o.code === a.chosen),
           flagMode,
+          capitalMode: question.kind === 'capital',
           wrongStreak: wrongRun.current,
+          timesMissed: getProgress().countries[question.country.code]?.mistakes ?? 1,
           blitz,
         })
     setLine(said)
