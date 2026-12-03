@@ -39,6 +39,10 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
   const [qid, setQid] = useState(0)
   const [question, setQuestion] = useState<Question>(() => quiz[0])
   const [answer, setAnswer] = useState<Answer | null>(null)
+  const answerRef = useRef<Answer | null>(null)
+  useEffect(() => {
+    answerRef.current = answer
+  }, [answer])
   const [stats, setStats] = useState({ correct: 0, answered: 0, points: 0, streak: 0, bestStreak: 0 })
   const missed = useRef<Country[]>([])
   const [mood, setMood] = useState<Mood>('thinking')
@@ -108,8 +112,11 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
         if (left !== prev && (left === 45 || left === 30 || left === 10)) {
           clockLine.current = true
           setLine(pick(left === 45 ? BLITZ.early : left === 30 ? BLITZ.half : BLITZ.end))
-          setMood('eyeroll')
-          setReaction((r) => r + 1)
+          // keep his reaction face if an answer is still on screen
+          if (!answerRef.current) {
+            setMood('eyeroll')
+            setReaction((r) => r + 1)
+          }
         }
         return left
       })
