@@ -21,7 +21,7 @@ export function Confetti({ count = 36 }: { count?: number }) {
     })),
   )
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
       {pieces.map((p) => (
         <span
           key={p.id}

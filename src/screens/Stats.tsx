@@ -57,7 +57,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
             const m = all.filter((c) => isMastered(p.countries[c.code])).length
             return (
               <li key={cont}>
-                <div className="mb-1 flex justify-between font-cond text-sm uppercase">
+                <div className="mb-1 flex justify-between text-sm font-extrabold">
                   <span>{cont}</span>
                   <span>
                     {m}/{all.length}
@@ -127,7 +127,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
       <section className="card flex flex-col gap-3 p-4 lg:col-span-2">
         <h2 className="display flex items-center gap-2 text-xl"><Icon name="settings" className="text-accent" /> Settings</h2>
         <div>
-          <p className="mb-2 font-cond text-sm uppercase">Theme</p>
+          <p className="mb-2 font-extrabold">Theme</p>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Colour theme">
             {THEMES.map((t) => (
               <button
@@ -150,7 +150,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
           </div>
         </div>
         <div>
-          <p className="mb-1 font-cond text-sm uppercase">Next question after</p>
+          <p className="mb-1 font-extrabold">Next question after</p>
           <p className="mb-2 text-xs text-muted">How long an answer stays up before moving on. Tap anywhere during a game to skip ahead.</p>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Next question speed">
             {(Object.keys(PACES) as Pace[]).map((id) => (
@@ -161,7 +161,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
                 onClick={() => setPace(id)}
                 className={`tile flex h-20 flex-col items-center justify-center gap-0.5 px-1 ${(p.settings.pace ?? DEFAULT_PACE) === id ? 'is-selected' : ''}`}
               >
-                <span className="mb-0.5 font-cond text-xs uppercase">{PACES[id].label}</span>
+                <span className="mb-0.5 text-sm font-extrabold">{PACES[id].label}</span>
                 <span className="font-cond text-[11px] whitespace-nowrap opacity-80">
                   <Icon name="check" /> {PACES[id].right / 1000}s
                 </span>
@@ -201,7 +201,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
 
 function Toggle({ icon, label, on, onChange }: { icon: IconName; label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex items-center justify-between font-cond text-lg uppercase">
+    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex items-center justify-between text-lg font-extrabold">
       <span className="flex items-center gap-2">
         <Icon name={icon} className="text-accent" /> {label}
       </span>

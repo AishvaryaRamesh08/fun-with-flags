@@ -191,7 +191,7 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
           </button>
           <div className="flex-1">
             <div className="flex items-baseline justify-between">
-              <h1 className="display text-[1.7rem]"><span className="text-accent">&gt; </span>Type It</h1>
+              <h1 className="display text-[1.7rem]">Type It</h1>
               <span className="display text-xl tabular-nums">
                 {solved.size}/{total}
               </span>

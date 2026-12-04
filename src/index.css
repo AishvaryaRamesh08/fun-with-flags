@@ -10,7 +10,7 @@
 @theme {
   --font-display: 'Nunito', ui-rounded, system-ui, sans-serif;
   --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
-  --font-cond: 'Nunito', ui-rounded, system-ui, sans-serif; /* small labels */
+  --font-cond: 'Nunito', ui-rounded, system-ui, sans-serif; /* small labels (same face) */
 
   /* Tangerine: warm white + orange (Moonpie's shirt) */
   --color-bg: #fff7ef;
@@ -107,7 +107,7 @@ body {
   color: var(--color-fg);
 }
 :focus-visible {
-  outline: 3px solid var(--color-sky);
+  outline: 3px solid var(--color-accent-ink);
   outline-offset: 2px;
 }
 input {
@@ -117,6 +117,18 @@ input {
 /* Accent as text uses a deeper ink so small text stays readable; fills use the bright accent */
 .text-accent {
   color: var(--color-accent-ink);
+}
+
+/* Moonpie's size can step up from the md breakpoint (set by the Mascot component) */
+.mascot-svg {
+  height: var(--mh);
+  width: calc(var(--mh) * 0.8);
+}
+@media (min-width: 768px) {
+  .mascot-svg {
+    height: var(--mh-md);
+    width: calc(var(--mh-md) * 0.8);
+  }
 }
 
 /* Headings: heavy and rounded */
@@ -158,7 +170,7 @@ input {
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1;
   transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms;
 }
@@ -184,12 +196,18 @@ input {
   box-shadow: 0 4px 0 var(--color-line);
 }
 .chip {
-  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border-2 border-line bg-surface px-3.5 py-1.5 text-sm text-fg transition-colors select-none disabled:opacity-40;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border-2 border-line bg-surface px-3.5 py-1.5 text-sm text-fg select-none disabled:opacity-40;
+  box-shadow: 0 2px 0 var(--color-line);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms;
   font-weight: 800;
 }
 .chip[aria-pressed='true'],
 .chip[aria-checked='true'] {
-  @apply border-accent bg-accent-dim text-accent;
+  @apply border-accent bg-accent-dim;
+  color: var(--color-accent-ink);
+}
+.chip:active:not(:disabled) {
+  transform: translateY(2px);
 }
 .icon-btn {
   @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-line bg-surface text-xl text-muted;
@@ -200,7 +218,8 @@ input {
 }
 /* Chosen option in a picker (difficulty, pace, theme) */
 .is-selected {
-  @apply border-accent bg-accent-dim text-accent;
+  @apply border-accent bg-accent-dim;
+  color: var(--color-accent-ink);
   box-shadow: 0 4px 0 var(--color-accent);
 }
 /* Answer tiles after answering */
@@ -213,7 +232,7 @@ input {
   box-shadow: 0 4px 0 var(--color-wrong);
 }
 .is-dimmed {
-  @apply opacity-40;
+  @apply opacity-60;
 }
 /* Progress bar: a rounded pill with a soft highlight along the fill */
 .bar {
