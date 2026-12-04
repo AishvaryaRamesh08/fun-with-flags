@@ -3,7 +3,7 @@ import type { Country } from '../data/types'
 /**
  * Moonpie — the mascot of Fun with Flags.
  *
- * A smug, retro-terminal paper cut-out who acts like a pedantic vexillology and geography genius
+ * A smug paper cut-out who acts like a pedantic vexillology and geography genius
  * (a Sheldon-style personality, without the show's catchphrases):
  * - Superiority & pedantry: flags, capitals, currencies and borders are sacred academic truths.
  * - Zero compliments: even a perfect score is the bare minimum for a functioning brain.
@@ -42,7 +42,7 @@ const GREETING = [
   'Ready? Good. I’ve cleared my schedule of nothing to watch this.',
   'One hundred ninety-five countries. Statistically, you should get at least three right by accident.',
   'I brought structure, accuracy, and superiority. You brought… whatever that is.',
-  'The retro terminal hums. Your brain, tentatively, follows.',
+  'The flags are loaded. Your brain, tentatively, follows.',
 ] as const
 
 // ---------------------------------------------------------------- Correct answers & streaks
@@ -268,11 +268,11 @@ export const timeoutLine = (answer: Country) => pick(TIMEOUT).replace('{answer}'
 export const BLITZ = {
   start: [
     'Sixty seconds! Please try to panic in an orderly fashion.',
-    'The clock is ticking. Screaming at the monitor does not add time.',
+    'The clock is ticking. Screaming at the screen does not add time.',
     'Fast is good. Accurate is better. Doing both? Let’s not get greedy.',
   ],
   /** 45 seconds left */
-  early: ['Hurry! The flag won’t magically label itself out of sympathy.', 'The clock is ticking. Screaming at the monitor does not add time.'],
+  early: ['Hurry! The flag won’t magically label itself out of sympathy.', 'The clock is ticking. Screaming at the screen does not add time.'],
   /** 30 seconds left */
   half: [
     'Halfway done! Your speed is brisk; your accuracy is taking a scenic detour.',
@@ -329,7 +329,7 @@ export const SETUP = {
 }
 
 export const STATS = [
-  'Ad-free, offline, and no tracking. Your mistakes stay strictly between us and the terminal.',
+  'Ad-free, offline, and no tracking. Your mistakes stay strictly between us and this device.',
   'The country database is spotless. Your quiz score, however, needs a mop.',
   'Works offline! Great for flights, subways, and moments when Wi-Fi isn’t to blame.',
 ] as const

@@ -12,6 +12,9 @@ test('home loads with all games, Moonpie greets you, no errors', async ({ page }
   await expect(page.locator('section[aria-label="Quiz modes"] button')).toHaveCount(4)
   await expect(page.locator('.panda-bubble')).toContainText(/Fun with Flags|disappointment/)
   await expect(page.getByRole('img', { name: /Moonpie/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aishvarya Ramesh' })).toHaveAttribute('href', 'https://aishvaryaramesh08.github.io/')
+  // Home fits on one screen, no scrolling
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
   await expectNoSideScroll(page)
   con.assertClean()
 })

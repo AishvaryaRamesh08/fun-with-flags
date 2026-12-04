@@ -17,11 +17,11 @@ export function Home({ navigate }: { navigate: Navigate }) {
   const next = nextTitle(mastered)
 
   return (
-    <main className="flex flex-1 flex-col gap-3 pb-2 md:grid md:grid-cols-2 md:content-start md:gap-x-8 md:gap-y-3">
-      {/* Title and status buttons share one row */}
-      <header className="flex items-center justify-between gap-3 md:col-span-2">
-        <h1 className="display min-w-0 text-[2.15rem] whitespace-nowrap md:text-4xl">Fun with Flags</h1>
-        <div className="flex shrink-0 items-center gap-2">
+    // Fills the screen: title on top, Moonpie and your progress in the middle, the games along the bottom
+    <main className="relative flex flex-1 flex-col gap-3 md:justify-between md:gap-6 md:short:gap-3">
+      <header className="flex items-center justify-between gap-3 md:justify-center md:pt-1">
+        <h1 className="display min-w-0 text-[2.15rem] whitespace-nowrap md:text-5xl md:short:text-4xl">Fun with Flags</h1>
+        <div className="flex shrink-0 items-center gap-2 md:absolute md:top-0 md:right-0">
           {progress.dayStreak.count > 0 && (
             <span className="chip px-3" title="Days in a row">
               <Icon name="fire" /> {progress.dayStreak.count}
@@ -33,68 +33,80 @@ export function Home({ navigate }: { navigate: Navigate }) {
         </div>
       </header>
 
-      {/* Left on wider screens: Moonpie and your title */}
-      <div className="flex flex-col gap-3 md:gap-4 md:justify-center">
-      <Mascot mood="wave" size={120} mdSize={180} say={firstVisit ? FIRST_VISIT : undefined} />
-
-      <section className="card p-4">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <p className="display text-2xl text-accent" title="Your title">{title.name}</p>
-          <span className="shrink-0 font-extrabold text-muted">
-            {mastered} / {ALL_COUNTRIES.length} mastered
-          </span>
+      {/* Moonpie beside your title and the main call to action; takes up the spare height on wide screens */}
+      {/* Side by side on landscape screens, stacked on portrait tablets; Moonpie grows with the screen height */}
+      <section className="flex flex-col gap-3 md:items-center md:justify-center md:gap-6 md:landscape:flex-row md:landscape:gap-12">
+        <div className="w-full md:max-w-2xl md:landscape:w-1/2">
+          <Mascot mood="wave" size={108} mdSize="clamp(170px, min(42vh, 34vw), 440px)" say={firstVisit ? FIRST_VISIT : undefined} />
         </div>
-        <div className="bar">
-          <div style={{ width: `${(mastered / ALL_COUNTRIES.length) * 100}%` }} />
-        </div>
-        {next && (
-          <p className="mt-2 text-xs text-muted">
-            {next.at - mastered} more to become <span className="font-bold text-fg">{next.name}</span>
-          </p>
-        )}
-      </section>
-      </div>
-
-      {/* Right on wider screens: the games */}
-      <div className="flex flex-col gap-3">
-      <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl">
-        <Icon name="zap" /> 60-second Blitz
-      </button>
-
-      <section aria-label="Quiz modes" className="grid grid-cols-2 gap-3">
-        {QUIZ_MODES.map((mode) => (
-          <button
-            key={mode}
-            onClick={() => navigate({ name: 'setup', mode })}
-            className="tile flex min-h-32 flex-col items-center justify-center gap-1 p-3 text-center"
-          >
-            <Icon name={MODE_INFO[mode].icon} className="text-3xl text-accent" />
-            <span className="display text-lg leading-tight">{MODE_INFO[mode].title}</span>
-            <span className="line-clamp-2 text-sm leading-tight text-muted">{MODE_INFO[mode].blurb}</span>
+        <div className="flex w-full flex-col gap-3 md:max-w-xl md:gap-4 md:short:gap-3 md:landscape:w-5/12 md:landscape:max-w-lg">
+          <div className="card p-4 md:p-6 md:short:p-4">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <p className="display text-2xl text-accent md:text-3xl lg:text-4xl md:short:text-2xl" title="Your title">{title.name}</p>
+              <span className="shrink-0 font-extrabold text-muted">
+                {mastered} / {ALL_COUNTRIES.length} mastered
+              </span>
+            </div>
+            <div className="bar">
+              <div style={{ width: `${(mastered / ALL_COUNTRIES.length) * 100}%` }} />
+            </div>
+            {next && (
+              <p className="mt-2 text-xs text-muted">
+                {next.at - mastered} more to become <span className="font-bold text-fg">{next.name}</span>
+              </p>
+            )}
+          </div>
+          <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl md:min-h-[clamp(4rem,9vh,5.5rem)] md:text-3xl md:short:text-2xl">
+            <Icon name="zap" /> 60-second Blitz
           </button>
-        ))}
+        </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3">
-        <button onClick={() => navigate({ name: 'flashcards' })} className="btn btn-ghost">
-          <Icon name="card" /> Flashcards
-        </button>
-        <button
-          onClick={() => navigate({ name: 'flashcards', reviewOnly: true })}
-          className="btn btn-ghost relative disabled:opacity-40"
-          disabled={review === 0}
-        >
-          <Icon name="review" /> Review
-          {review > 0 && (
-            <span className="absolute -top-2 -right-2 grid h-7 min-w-7 place-items-center rounded-full bg-accent px-1.5 font-cond text-sm text-on-accent">
-              {review}
-            </span>
-          )}
-        </button>
-      </section>
+      {/* The games, along the bottom */}
+      <div className="flex flex-col gap-3">
+        <section aria-label="Quiz modes" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {QUIZ_MODES.map((mode) => (
+            <button
+              key={mode}
+              onClick={() => navigate({ name: 'setup', mode })}
+              className="tile flex min-h-32 flex-col items-center justify-center gap-1 p-3 text-center md:min-h-[clamp(8rem,18vh,13rem)] md:gap-2 md:short:min-h-24 md:short:gap-1"
+            >
+              <Icon name={MODE_INFO[mode].icon} className="text-3xl text-accent lg:text-4xl md:short:text-3xl" />
+              <span className="display text-lg leading-tight lg:text-xl md:short:text-lg">{MODE_INFO[mode].title}</span>
+              <span className="line-clamp-2 text-sm leading-tight text-muted md:short:hidden">{MODE_INFO[mode].blurb}</span>
+            </button>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-2 gap-3">
+          <button onClick={() => navigate({ name: 'flashcards' })} className="btn btn-ghost">
+            <Icon name="card" /> Flashcards
+          </button>
+          <button
+            onClick={() => navigate({ name: 'flashcards', reviewOnly: true })}
+            className="btn btn-ghost relative disabled:opacity-40"
+            disabled={review === 0}
+          >
+            <Icon name="review" /> Review
+            {review > 0 && (
+              <span className="absolute -top-2 -right-2 grid h-7 min-w-7 place-items-center rounded-full bg-accent px-1.5 text-sm text-on-accent">
+                {review}
+              </span>
+            )}
+          </button>
+        </section>
       </div>
 
-      <p className="mt-auto text-center text-xs text-muted md:col-span-2 md:mt-0">No ads. No login. Your progress stays on this device.</p>
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 text-center text-xs text-muted">
+        <span>No ads. No login. Your progress stays on this device.</span>
+        <span aria-hidden>·</span>
+        <span>
+          Developed by{' '}
+          <a href="https://aishvaryaramesh08.github.io/" target="_blank" rel="noopener" className="font-extrabold text-accent underline underline-offset-2">
+            Aishvarya Ramesh
+          </a>
+        </span>
+      </footer>
     </main>
   )
 }

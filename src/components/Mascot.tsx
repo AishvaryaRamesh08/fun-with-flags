@@ -60,8 +60,8 @@ interface Props {
   size?: number
   /** Changes whenever a new reaction should play, so the animation restarts */
   reactionKey?: string | number
-  /** Size from the md breakpoint up (defaults to `size`) */
-  mdSize?: number
+  /** Size from the md breakpoint up (defaults to `size`): pixels, or any CSS length such as clamp(150px, 34vh, 360px) */
+  mdSize?: number | string
   /** Tapping him gets a (increasingly irritated) reaction. On by default. */
   pokeable?: boolean
 }
@@ -98,7 +98,7 @@ export function Mascot({ mood: baseMood = 'idle', say, size = 96, mdSize, reacti
       <svg
         key={svgKey}
         className={`cutout cutout-${mood} mascot-svg shrink-0${poked ? ' cutout-poked' : ''}`}
-        style={{ '--mh': `${size}px`, '--mh-md': `${mdSize ?? size}px` } as React.CSSProperties}
+        style={{ '--mh': `${size}px`, '--mh-md': typeof mdSize === 'string' ? mdSize : `${mdSize ?? size}px` } as React.CSSProperties}
         viewBox="0 0 120 150"
         role="img"
         aria-label={`${MASCOT_NAME} looks ${LABEL[mood]}`}
@@ -166,7 +166,7 @@ export function Mascot({ mood: baseMood = 'idle', say, size = 96, mdSize, reacti
       {text && (
         <div
           key={`b-${svgKey}-${text}`}
-          className={`panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 leading-snug font-bold ${size < 100 ? 'text-[14px]' : 'text-base'} text-fg md:max-w-xl`}
+          className={`panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 leading-snug font-bold ${size < 100 ? 'text-[14px]' : 'text-base'}${typeof mdSize === 'string' ? ' lg:text-lg' : ''} text-fg md:max-w-xl`}
         >
           {text}
         </div>
