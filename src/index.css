@@ -21,7 +21,7 @@
   --color-fg: #3b271a;
   --color-muted: #7a5c48;
   --color-accent: #ee6a12;
-  --color-accent-ink: #b8480a;
+  --color-accent-ink: #ad4308;
   --color-accent-deep: #c25208;
   --color-accent-dim: #ffe6d1;
   --color-on-accent: #ffffff;
@@ -31,7 +31,6 @@
   --color-wrong: #e5484d;
   --color-wrong-ink: #b4232a;
   --color-wrong-dim: #fde4e5;
-  --color-sky: #1c9be6;
 
   --radius-ui: 16px;
 }
@@ -354,7 +353,7 @@ input {
   touch-action: manipulation;
 }
 .mascot-poke:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent-ink);
   outline-offset: 2px;
 }
 .mascot-poke > svg {

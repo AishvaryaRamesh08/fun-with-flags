@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T03:08:43+00:00",
+  "title": "Design System: Fun with Flags",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(98.0% 0.014 67.7)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#282624",
+          "#484440",
+          "#6b655f",
+          "#8e8882",
+          "#b1ada9",
+          "#d3d0ce",
+          "#f0eeec"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Peach Cream",
+        "canonical": "oklch(95.8% 0.029 67.5)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2a2521",
+          "#4c433a",
+          "#716356",
+          "#93877a",
+          "#b5aca3",
+          "#d5d0cb",
+          "#f2eee9"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Biscuit Line",
+        "canonical": "oklch(90.6% 0.032 62.8)",
+        "tonalRamp": [
+          "#0e0a08",
+          "#2b2520",
+          "#4d433a",
+          "#726355",
+          "#958679",
+          "#b6aca3",
+          "#d6d0ca",
+          "#f2ede9"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Toasted Line",
+        "canonical": "oklch(82.8% 0.044 62.6)",
+        "tonalRamp": [
+          "#0f0a07",
+          "#2c251e",
+          "#504236",
+          "#77614f",
+          "#9a8573",
+          "#baab9f",
+          "#d8cfc8",
+          "#f4ede7"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Cocoa",
+        "canonical": "oklch(29.3% 0.037 53.8)",
+        "tonalRamp": [
+          "#0e0a08",
+          "#2c2520",
+          "#504239",
+          "#766154",
+          "#998578",
+          "#b9aba2",
+          "#d7cfca",
+          "#f4ede9"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Milk Cocoa",
+        "canonical": "oklch(50.0% 0.050 55.0)",
+        "tonalRamp": [
+          "#0f0a07",
+          "#2e241e",
+          "#534135",
+          "#7b5f4d",
+          "#9d8372",
+          "#bcaa9e",
+          "#d9cfc8",
+          "#f5ece7"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Tangerine",
+        "canonical": "oklch(67.6% 0.183 46.4)",
+        "tonalRamp": [
+          "#1a0400",
+          "#411904",
+          "#752a00",
+          "#ae3b00",
+          "#d1672d",
+          "#e49a76",
+          "#f2c6b2",
+          "#ffe6d5"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Burnt Tangerine Ink",
+        "canonical": "oklch(54.6% 0.158 42.7)",
+        "tonalRamp": [
+          "#180501",
+          "#3e1b0c",
+          "#702e10",
+          "#a7420f",
+          "#c96c45",
+          "#de9c81",
+          "#eec7b8",
+          "#ffe7da"
+        ]
+      },
+      "accent-deep": {
+        "role": "primary",
+        "displayName": "Deep Tangerine Lip",
+        "canonical": "oklch(57.5% 0.160 45.4)",
+        "tonalRamp": [
+          "#180500",
+          "#3e1b0a",
+          "#702f09",
+          "#a64300",
+          "#c96c3f",
+          "#de9c7e",
+          "#eec8b6",
+          "#ffe7d9"
+        ]
+      },
+      "accent-dim": {
+        "role": "primary",
+        "displayName": "Apricot Wash",
+        "canonical": "oklch(94.0% 0.039 62.4)",
+        "tonalRamp": [
+          "#0e0a07",
+          "#2c251f",
+          "#4f4237",
+          "#756251",
+          "#988576",
+          "#b8aba0",
+          "#d7cfc9",
+          "#f3ede8"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On-Accent White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "right": {
+        "role": "feedback",
+        "displayName": "Right Green",
+        "canonical": "oklch(62.0% 0.166 148.0)",
+        "tonalRamp": [
+          "#001003",
+          "#0c2e14",
+          "#095420",
+          "#007c2d",
+          "#459f57",
+          "#85be8d",
+          "#bbdbbe",
+          "#ddf7df"
+        ]
+      },
+      "right-ink": {
+        "role": "feedback",
+        "displayName": "Right Ink",
+        "canonical": "oklch(50.9% 0.138 148.0)",
+        "tonalRamp": [
+          "#020f04",
+          "#122d17",
+          "#1c5228",
+          "#257939",
+          "#559c61",
+          "#8dbc93",
+          "#bfd9c1",
+          "#e0f5e2"
+        ]
+      },
+      "right-dim": {
+        "role": "feedback",
+        "displayName": "Mint Wash",
+        "canonical": "oklch(95.1% 0.035 153.2)",
+        "tonalRamp": [
+          "#080c09",
+          "#222823",
+          "#3c493f",
+          "#596c5e",
+          "#7d8e81",
+          "#a5b2a8",
+          "#ccd3ce",
+          "#eaf0ec"
+        ]
+      },
+      "wrong": {
+        "role": "feedback",
+        "displayName": "Wrong Red",
+        "canonical": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1b0303",
+          "#441415",
+          "#7a1f23",
+          "#b52932",
+          "#d85b5a",
+          "#ea928e",
+          "#f6c2bf",
+          "#ffe3df"
+        ]
+      },
+      "wrong-ink": {
+        "role": "feedback",
+        "displayName": "Wrong Ink",
+        "canonical": "oklch(50.2% 0.180 24.6)",
+        "tonalRamp": [
+          "#1a0303",
+          "#421615",
+          "#772424",
+          "#b13133",
+          "#d45f5b",
+          "#e7958e",
+          "#f4c3bf",
+          "#ffe4e0"
+        ]
+      },
+      "wrong-dim": {
+        "role": "feedback",
+        "displayName": "Blush Wash",
+        "canonical": "oklch(93.9% 0.027 14.9)",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#2b2425",
+          "#4e4142",
+          "#746161",
+          "#968485",
+          "#b7aaab",
+          "#d6cfcf",
+          "#f3eded"
+        ]
+      }
+    },
+    "themes": {
+      "selector": ":root[data-theme='<id>']",
+      "default": "tangerine",
+      "note": "Themes override the same color variables only; type, shape and motion are shared.",
+      "values": {
+        "tangerine": {
+          "bg": "#fff7ef",
+          "surface": "#ffffff",
+          "raised": "#ffeedd",
+          "line": "#f0dccb",
+          "line-strong": "#dcc1aa",
+          "fg": "#3b271a",
+          "muted": "#7a5c48",
+          "accent": "#ee6a12",
+          "accent-ink": "#ad4308",
+          "accent-deep": "#c25208",
+          "accent-dim": "#ffe6d1",
+          "on-accent": "#ffffff",
+          "right": "#23a047",
+          "right-ink": "#157a33",
+          "right-dim": "#def6e4",
+          "wrong": "#e5484d",
+          "wrong-ink": "#b4232a",
+          "wrong-dim": "#fde4e5"
+        },
+        "sky": {
+          "bg": "#f2f9ff",
+          "raised": "#e0f1fd",
+          "line": "#d3e6f4",
+          "line-strong": "#b0cde2",
+          "fg": "#142b40",
+          "muted": "#4c6478",
+          "accent": "#1c8fdc",
+          "accent-ink": "#0b65a6",
+          "accent-deep": "#1370b0",
+          "accent-dim": "#dbeffc"
+        },
+        "bubblegum": {
+          "bg": "#fff4f8",
+          "raised": "#ffe4ef",
+          "line": "#f5d3e1",
+          "line-strong": "#e6b3c8",
+          "fg": "#3d1d2b",
+          "muted": "#7d4e62",
+          "accent": "#e24b8b",
+          "accent-ink": "#b0235f",
+          "accent-deep": "#b82f69",
+          "accent-dim": "#ffdeeb"
+        },
+        "night": {
+          "bg": "#121e28",
+          "surface": "#1b2a36",
+          "raised": "#233746",
+          "line": "#2f4555",
+          "line-strong": "#3f586b",
+          "fg": "#f1f5f8",
+          "muted": "#a7b8c5",
+          "accent": "#ff8c3a",
+          "accent-ink": "#ffa463",
+          "accent-deep": "#c2611c",
+          "accent-dim": "#3a2a1f",
+          "on-accent": "#1a1006",
+          "right": "#3cc464",
+          "right-ink": "#6fe08f",
+          "right-dim": "#173524",
+          "wrong": "#ff6b6f",
+          "wrong-ink": "#ff9a9d",
+          "wrong-dim": "#3d1f22"
+        }
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Score numbers on Results."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "App name on Home (3rem from md); country names in Find the Flag at 2.25rem."
+      },
+      "screen-title": {
+        "displayName": "Screen Title",
+        "purpose": "TopBar title; 1.4rem past 14 characters; one line, truncated."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card section headings, mode tile names, difficulty labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text, tabular numerals on."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Chips, answer tile names, row labels; Moonpie's bubble at 14-15px/700."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Uppercase tracked labels on every button; Blitz and Start at 1.5rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small uppercase metadata beside or under content."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lip-neutral",
+        "value": "0 4px 0 var(--color-line)",
+        "purpose": "Tiles and ghost buttons at rest; removed on press."
+      },
+      {
+        "name": "lip-accent",
+        "value": "0 4px 0 var(--color-accent-deep)",
+        "purpose": "Primary button."
+      },
+      {
+        "name": "lip-selected",
+        "value": "0 4px 0 var(--color-accent)",
+        "purpose": "Chosen picker tile."
+      },
+      {
+        "name": "lip-right",
+        "value": "0 4px 0 var(--color-right)",
+        "purpose": "Correct answer tile."
+      },
+      {
+        "name": "lip-wrong",
+        "value": "0 4px 0 var(--color-wrong)",
+        "purpose": "Wrong answer tile."
+      },
+      {
+        "name": "lip-small",
+        "value": "0 2px 0 var(--color-line)",
+        "purpose": "Chips and the speech bubble."
+      },
+      {
+        "name": "bar-gloss",
+        "value": "inset 0 -4px 0 rgb(0 0 0 / 0.08), inset 0 3px 0 0 rgb(255 255 255 / 0.3)",
+        "purpose": "Progress bar fill."
+      },
+      {
+        "name": "paper",
+        "value": "SVG feDropShadow dx 1.6 dy 2.6 stdDeviation 1.3 #000 at 0.3",
+        "purpose": "Moonpie's cut-out only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "90ms ease-out (transform, box-shadow)",
+        "purpose": "Lip compress on tiles, buttons, chips; icon button scale 0.92."
+      },
+      {
+        "name": "state",
+        "value": "120ms",
+        "purpose": "Hover fills, border and filter changes."
+      },
+      {
+        "name": "bubble-pop",
+        "value": "220ms cubic-bezier(0.2, 0.9, 0.3, 1.3), scale 0.6 to 1",
+        "purpose": "Moonpie's speech bubble."
+      },
+      {
+        "name": "pop-in",
+        "value": "250ms ease-out, scale 0.6 to 1",
+        "purpose": "New badges, solved labels, new-title card."
+      },
+      {
+        "name": "swish-in",
+        "value": "340ms cubic-bezier(0.2, 0.8, 0.2, 1), from translateX(65%) rotate(6deg)",
+        "purpose": "Next question enters."
+      },
+      {
+        "name": "swish-out",
+        "value": "260ms cubic-bezier(0.5, 0, 0.9, 0.4), to translateX(-75%) rotate(-7deg)",
+        "purpose": "Answered question leaves."
+      },
+      {
+        "name": "shake",
+        "value": "350ms, +/-7px",
+        "purpose": "Wrong typed answer."
+      },
+      {
+        "name": "flip",
+        "value": "450ms rotateY(180deg), perspective 1200px",
+        "purpose": "Flashcards."
+      },
+      {
+        "name": "progress",
+        "value": "500ms width",
+        "purpose": "Progress bar fill."
+      },
+      {
+        "name": "cutout-steps",
+        "value": "steps(2-4), 0.3-2.4s",
+        "purpose": "Moonpie's stop-motion moods only; blink every 4.5s; poke boing 360ms steps(3)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation and transition durations 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "containers": [
+      {
+        "name": "phone",
+        "value": "448px, 16px gutters"
+      },
+      {
+        "name": "md",
+        "value": "768px, 32px gutters"
+      },
+      {
+        "name": "lg",
+        "value": "1152px"
+      }
+    ],
+    "confettiPalette": [
+      "var(--color-accent)",
+      "#1c8fdc",
+      "#e24b8b",
+      "#ffc531",
+      "#ff8c3a"
+    ],
+    "mascotPalette": {
+      "skin": "#f2c9a7",
+      "skin-shade": "#e0ad88",
+      "hair": "#3a2a1e",
+      "ink": "#2a2420",
+      "sleeve-stripes": [
+        "#7b8190",
+        "#5c6170"
+      ],
+      "paper-edge": "#fffdf7",
+      "shirt": "var(--color-accent)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a region: Blitz, Start, Play again.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/></svg> 60-second Blitz</button>",
+      "css": ".ds-btn-primary { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border: 2px solid; border-radius: 16px; font-weight: 900; font-size: 19px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms; background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 4px 0 var(--color-accent-deep); } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:active { transform: translateY(4px); box-shadow: none; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary routes such as Flashcards, Review and Home.",
+      "html": "<button class=\"ds-btn-ghost\">Home</button>",
+      "css": ".ds-btn-ghost { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border: 2px solid; border-radius: 16px; font-weight: 900; font-size: 19px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms; background: var(--color-surface); border-color: var(--color-line); color: var(--color-accent-ink); box-shadow: 0 4px 0 var(--color-line); } .ds-btn-ghost:hover { background: var(--color-raised); } .ds-btn-ghost:active { transform: translateY(4px); box-shadow: none; } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Answer Tiles",
+      "kind": "custom",
+      "refersTo": "tile",
+      "description": "Pressable answer options at rest and after answering: right gets green, wrong gets red, the rest dim.",
+      "html": "<div class=\"ds-tiles\"><button class=\"ds-tile\">North Korea</button><button class=\"ds-tile ds-tile-right\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg> Portugal</button><button class=\"ds-tile ds-tile-wrong\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg> China</button><button class=\"ds-tile ds-tile-dim\">Ivory Coast</button></div>",
+      "css": ".ds-tiles { display: grid; gap: 12px; max-width: 360px; } .ds-tile { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 12px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 var(--color-line); cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms; } .ds-tile:hover { background: var(--color-raised); } .ds-tile:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-line); } .ds-tile:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; } .ds-tile-right { border-color: var(--color-right); background: var(--color-right-dim); color: var(--color-right-ink); box-shadow: 0 4px 0 var(--color-right); } .ds-tile-wrong { border-color: var(--color-wrong); background: var(--color-wrong-dim); color: var(--color-wrong-ink); box-shadow: 0 4px 0 var(--color-wrong); } .ds-tile-dim { opacity: 0.6; }"
+    },
+    {
+      "name": "Picker Tile",
+      "kind": "custom",
+      "refersTo": "tile-selected",
+      "description": "A choice in a picker (difficulty, pace, theme); the chosen one takes the accent wash and lip.",
+      "html": "<div class=\"ds-picker\"><button class=\"ds-pick\"><b>Easy</b><small>60 countries</small></button><button class=\"ds-pick ds-pick-on\" aria-checked=\"true\"><b>Medium</b><small>120 countries</small></button><button class=\"ds-pick\"><b>Hard</b><small>195 countries</small></button></div>",
+      "css": ".ds-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 380px; } .ds-pick { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 12px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 var(--color-line); cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms; flex-direction: column; min-height: 80px; gap: 4px; padding: 8px; } .ds-pick b { font-weight: 900; font-size: 20px; letter-spacing: -0.01em; } .ds-pick small { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); } .ds-pick:hover { background: var(--color-raised); } .ds-pick:active { transform: translateY(4px); box-shadow: none; } .ds-pick:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; } .ds-pick-on, .ds-pick-on:hover { border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent-ink); box-shadow: 0 4px 0 var(--color-accent); } .ds-pick-on small { color: inherit; }"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill filters, counters and small actions; selected chips take the accent wash.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Europe</button><button class=\"ds-chip\" aria-pressed=\"false\">Asia</button><span class=\"ds-chip\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/></svg> 4</span></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--color-line); border-radius: 9999px; background: var(--color-surface); color: var(--color-fg); font-size: 14px; font-weight: 800; box-shadow: 0 2px 0 var(--color-line); cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out; } .ds-chip[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent-ink); } .ds-chip:active { transform: translateY(2px); } .ds-chip:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card with Progress",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white card with a 2px border; here the Home title card with the mastery bar.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-card-row\"><p class=\"ds-card-title\">Tolerable Amateur</p><span class=\"ds-card-meta\">22 / 195 mastered</span></div><div class=\"ds-bar\"><div style=\"width: 11%\"></div></div><p class=\"ds-card-note\">18 more to become <b>Mildly Competent</b></p></section>",
+      "css": ".ds-card { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; max-width: 380px; padding: 16px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-weight: 700; } .ds-card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; } .ds-card-title { margin: 0; font-weight: 900; font-size: 24px; line-height: 1.1; letter-spacing: -0.01em; color: var(--color-accent-ink); } .ds-card-meta { font-weight: 800; color: var(--color-muted); } .ds-bar { height: 16px; overflow: hidden; border-radius: 9999px; background: var(--color-raised); } .ds-bar > div { height: 100%; border-radius: 9999px; background: var(--color-accent); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.08), inset 0 3px 0 0 rgb(255 255 255 / 0.3); transition: width 500ms; } .ds-card-note { margin: 8px 0 0; font-size: 12px; color: var(--color-muted); } .ds-card-note b { color: var(--color-fg); }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "icon-button",
+      "description": "Screen header: round back button, sentence-case title, optional chip.",
+      "html": "<header class=\"ds-topbar\"><button class=\"ds-icon-btn\" aria-label=\"Back\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg></button><h1>Guess the Country</h1><span class=\"ds-topchip\">7</span></header>",
+      "css": ".ds-topbar { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: center; gap: 12px; min-height: 48px; max-width: 420px; color: var(--color-fg); } .ds-topbar h1 { flex: 1; margin: 0; font-weight: 900; font-size: 1.4rem; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-icon-btn { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 2px solid var(--color-line); border-radius: 9999px; background: var(--color-surface); color: var(--color-muted); font-size: 20px; cursor: pointer; transition: transform 90ms ease-out; } .ds-icon-btn:active { transform: scale(0.92); } .ds-icon-btn:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; } .ds-topchip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--color-line); border-radius: 9999px; background: var(--color-surface); font-weight: 800; font-size: 14px; box-shadow: 0 2px 0 var(--color-line); }"
+    },
+    {
+      "name": "Answer Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Type It field: sunk into its card in the page color; accent border on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Country?\" aria-label=\"Country name\">",
+      "css": ".ds-input { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; width: 180px; height: 44px; padding: 0 8px; border: 2px solid var(--color-line); border-radius: 10px; background: var(--color-bg); color: var(--color-fg); caret-color: var(--color-accent); text-align: center; font-size: 16px; font-weight: 700; outline: none; } .ds-input::placeholder { color: var(--color-muted); } .ds-input:focus { border-color: var(--color-accent); }"
+    },
+    {
+      "name": "Moonpie Speech Bubble",
+      "kind": "custom",
+      "refersTo": "speech-bubble",
+      "description": "Moonpie's line: rounded bubble with a tail pointing back at him, popping in with an overshoot.",
+      "html": "<div class=\"ds-bubble-wrap\"><div class=\"ds-moonpie\" aria-hidden=\"true\"></div><div class=\"ds-bubble\">Portugal. The armillary sphere was right there. Riveting.</div></div>",
+      "css": ".ds-bubble-wrap { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: flex-end; gap: 12px; max-width: 420px; } .ds-moonpie { width: 77px; height: 96px; flex-shrink: 0; border-radius: 12px; background: var(--color-accent); opacity: 0.25; } .ds-bubble { position: relative; flex: 1; margin-bottom: 24px; padding: 10px 14px; border: 2px solid var(--color-line-strong); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-size: 14px; font-weight: 700; line-height: 1.375; box-shadow: 0 2px 0 var(--color-line); animation: ds-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3); transform-origin: 0 100%; } .ds-bubble::before { content: ''; position: absolute; left: -9px; bottom: 14px; width: 16px; height: 16px; background: var(--color-surface); border-left: 2px solid var(--color-line-strong); border-bottom: 2px solid var(--color-line-strong); transform: rotate(45deg) skew(8deg, 8deg); border-bottom-left-radius: 4px; } @keyframes ds-pop { from { transform: scale(0.6); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-bubble { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bright Classroom with a Smug Tutor",
+    "overview": "Fun with Flags is the category canon for learning apps, executed straight at Duolingo-level polish: a softly tinted page, white cards with light borders, one heavy rounded sans, and chunky controls that sit on a solid lip and press down when tapped. Nothing is ironic and nothing is retro. The chrome stays friendly, predictable and quiet so the one character on screen can be loud.\n\nThat character is Moonpie, a paper cut-out puppet with a rough white paper edge, a drop shadow and a strip of tape, who moves in choppy stop-motion steps. He is the only illustrated, textured, frame-by-frame thing in the product; everything around him is clean, flat-colored and tactile. His T-shirt takes the theme accent, so he always belongs to whichever of the four themes is on.\n\nDensity is phone-first and generous: one column, 16px gutters, 44px minimum touch targets, big type for questions and scores. Four themes (Tangerine default, Sky, Bubblegum, Night) swap only color variables; shape, type and motion never change between them. The confirmed anti-reference is the previous terminal look: VT323 or monospace type, scanlines, glow, bracket buttons.",
+    "keyCharacteristics": [
+      "One face, Nunito, at 600 to 900 weight; headings 900, body 700.",
+      "Pressable things have a solid 4px lip and drop into it on press; static things are flat.",
+      "16px corners on every surface and button; pills for chips, icon buttons and bars.",
+      "Brand color is a theme accent (orange, blue, pink); green appears only for a right answer.",
+      "Moonpie is the only illustration, the only texture and the only stop-motion."
+    ],
+    "rules": [
+      {
+        "name": "The Green Means Right Rule",
+        "body": "Green is never the brand, never a button, never decoration. It appears only on a correct answer. Every theme accent is orange, blue or pink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink for Words Rule",
+        "body": "Accent fills use the bright accent; accent text and outlines use accent-ink. A bright accent word on a light page fails contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Variables Only Rule",
+        "body": "Components read color variables, never theme hex values, so all four themes work without per-theme code. Moonpie's shirt is `var(--color-accent)` for this reason.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Nunito only, nothing lighter than 600. Hierarchy is weight and size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Headings and titles are sentence case and balanced (`text-wrap: balance`). Only buttons and small metadata labels are uppercase, and both are tracked.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Emoji Rule",
+        "body": "Titles are plain text; the TopBar strips a leading emoji. Icons come from the icon set, not from characters.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lip Means Press Rule",
+        "body": "A lip is a promise that the thing can be pressed. Static cards never get one; pressables always do, and lose it on `:active` with `translateY(lip height)` over 90ms ease-out.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Corner Rule",
+        "body": "Top-level surfaces use 16px and nothing else; only elements nested inside a surface get a smaller radius.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** use the bright accent for fills and accent-ink for any accent-colored text or outline.",
+      "**Do** give every pressable element a solid lip (4px, chips 2px) that disappears on press, and keep static cards flat.",
+      "**Do** use 16px corners on every top-level surface and button, and pills for chips, icon buttons and bars.",
+      "**Do** set every color through the theme variables so Tangerine, Sky, Bubblegum and Night all work unchanged.",
+      "**Do** keep flags in the 4:3 frame with a line ring (2px hero, 1px thumbnail).",
+      "**Do** keep touch targets at least 44px and primary buttons 56px.",
+      "**Do** keep Moonpie large on Home and Results (180px, 240px from md) and give him a reaction for every moment of play."
+    ],
+    "donts": [
+      "**Don't** use green for anything but a correct answer.",
+      "**Don't** bring back the terminal look: VT323 or monospace type, scanlines, glow, bracket buttons.",
+      "**Don't** add a second typeface or any weight below 600.",
+      "**Don't** use blurred drop shadows on UI; depth is the solid lip.",
+      "**Don't** use emoji or Unicode symbols as icons or in titles; use Lucide.",
+      "**Don't** put small labels or kickers above headings; small uppercase labels sit beside or under the content they describe.",
+      "**Don't** give the stop-motion `steps()` timing, paper texture or tape to anything but Moonpie."
+    ]
+  }
+}

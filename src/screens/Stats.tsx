@@ -171,7 +171,7 @@ export function Stats({ navigate }: { navigate: Navigate }) {
               </button>
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-muted">After a right ✓ or wrong ✗ answer. Blitz is about twice as fast.</p>
+          <p className="mt-1 text-[11px] text-muted">After a right <Icon name="check" /> or wrong <Icon name="close" /> answer. Blitz is about twice as fast.</p>
         </div>
         <Toggle icon="sound" label="Sounds" on={p.settings.sound} onChange={(v) => setSetting('sound', v)} />
         <Toggle icon="vibrate" label="Vibration" on={p.settings.vibration} onChange={(v) => setSetting('vibration', v)} />
