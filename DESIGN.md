@@ -14,9 +14,9 @@ colors:
   accent-deep: "#c25208"
   accent-dim: "#ffe6d1"
   on-accent: "#ffffff"
-  right: "#23a047"
-  right-ink: "#157a33"
-  right-dim: "#def6e4"
+  correct: "#23a047"
+  correct-ink: "#157a33"
+  correct-dim: "#def6e4"
   wrong: "#e5484d"
   wrong-ink: "#b4232a"
   wrong-dim: "#fde4e5"
@@ -111,8 +111,8 @@ components:
     backgroundColor: "{colors.accent-dim}"
     textColor: "{colors.accent-ink}"
   tile-right:
-    backgroundColor: "{colors.right-dim}"
-    textColor: "{colors.right-ink}"
+    backgroundColor: "{colors.correct-dim}"
+    textColor: "{colors.correct-ink}"
   tile-wrong:
     backgroundColor: "{colors.wrong-dim}"
     textColor: "{colors.wrong-ink}"
@@ -249,7 +249,7 @@ Depth is tactile, not atmospheric. Surfaces are flat white on a tinted page, sep
 - **Neutral lip** (`box-shadow: 0 4px 0 var(--color-line)`): tiles and ghost buttons at rest.
 - **Accent lip** (`box-shadow: 0 4px 0 var(--color-accent-deep)`): the primary button.
 - **Selected lip** (`box-shadow: 0 4px 0 var(--color-accent)`): a chosen picker tile (difficulty, pace, theme).
-- **Verdict lips** (`0 4px 0 var(--color-right)` / `0 4px 0 var(--color-wrong)`): answered tiles.
+- **Verdict lips** (`0 4px 0 var(--color-correct)` / `0 4px 0 var(--color-wrong)`): answered tiles.
 - **Small lip** (`box-shadow: 0 2px 0 var(--color-line)`): chips and the speech bubble.
 - **Bar highlight** (`inset 0 -4px 0 rgb(0 0 0 / 0.08), inset 0 3px 0 0 rgb(255 255 255 / 0.3)`): the progress fill, a glossy pill.
 - **Paper shadow** (SVG `feDropShadow dx 1.6 dy 2.6 blur 1.3, black 30%`): Moonpie only.

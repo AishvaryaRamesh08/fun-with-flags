@@ -255,6 +255,16 @@ export const typeItForgiven = (fullName: string) => `${pick(TYPE_IT.forgiven)} F
 
 // ---------------------------------------------------------------- 60-second Blitz
 
+/** The per-question timer ran out */
+export const TIMEOUT = [
+  'Time’s up. I’d have answered in the time it took you to blink. I did, actually.',
+  'Out of time. The flag waited patiently. It’s the only one here who did.',
+  'Clock wins. It was {answer}, which you’d know if you’d known.',
+  'Silence is not an answer. It was {answer}.',
+  'Too slow. Even continental drift made more progress.',
+] as const
+export const timeoutLine = (answer: Country) => pick(TIMEOUT).replace('{answer}', answer.name)
+
 export const BLITZ = {
   start: [
     'Sixty seconds! Please try to panic in an orderly fashion.',

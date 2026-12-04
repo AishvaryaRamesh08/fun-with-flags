@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 /** Screen header: back button + title */
 export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack: () => void; right?: ReactNode }) {
   const text = typeof title === 'string' ? stripEmoji(title) : null
-  const size = text && text.length > 14 ? 'text-[1.4rem]' : 'text-[1.7rem]'
+  const size = text && text.length > 14 ? 'text-2xl' : 'text-[1.7rem]'
   return (
     <header className="mb-4 flex min-h-12 items-center gap-3">
       <button onClick={onBack} className="icon-btn">

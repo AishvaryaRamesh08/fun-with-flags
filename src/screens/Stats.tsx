@@ -162,16 +162,16 @@ export function Stats({ navigate }: { navigate: Navigate }) {
                 className={`tile flex h-20 flex-col items-center justify-center gap-0.5 px-1 ${(p.settings.pace ?? DEFAULT_PACE) === id ? 'is-selected' : ''}`}
               >
                 <span className="mb-0.5 text-sm font-extrabold">{PACES[id].label}</span>
-                <span className="font-cond text-[11px] whitespace-nowrap opacity-80">
+                <span className="font-cond text-xs whitespace-nowrap opacity-80">
                   <Icon name="check" /> {PACES[id].right / 1000}s
                 </span>
-                <span className="font-cond text-[11px] whitespace-nowrap opacity-80">
+                <span className="font-cond text-xs whitespace-nowrap opacity-80">
                   <Icon name="close" /> {PACES[id].wrong / 1000}s
                 </span>
               </button>
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-muted">After a right <Icon name="check" /> or wrong <Icon name="close" /> answer. Blitz is about twice as fast.</p>
+          <p className="mt-1 text-xs text-muted">After a right <Icon name="check" /> or wrong <Icon name="close" /> answer. Blitz is about twice as fast.</p>
         </div>
         <Toggle icon="sound" label="Sounds" on={p.settings.sound} onChange={(v) => setSetting('sound', v)} />
         <Toggle icon="vibrate" label="Vibration" on={p.settings.vibration} onChange={(v) => setSetting('vibration', v)} />

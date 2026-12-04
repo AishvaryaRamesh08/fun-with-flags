@@ -29,7 +29,7 @@ export function FlashCard({ country, flipped, onToggle, size = 'large' }: Props)
     }
   }
   const long = country.name.length > 18
-  const nameSize = large ? (long ? 'text-4xl' : 'text-5xl') : long ? 'text-[15px]' : 'text-lg'
+  const nameSize = large ? (long ? 'text-4xl' : 'text-5xl') : long ? 'text-base' : 'text-lg'
   const face = 'flip-face absolute inset-0 flex flex-col rounded-[var(--radius-ui)] border-2'
 
   return (

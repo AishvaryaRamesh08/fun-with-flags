@@ -166,7 +166,7 @@ export function Mascot({ mood: baseMood = 'idle', say, size = 96, mdSize, reacti
       {text && (
         <div
           key={`b-${svgKey}-${text}`}
-          className={`panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 leading-snug font-bold ${size < 100 ? 'text-[14px]' : 'text-[15px]'} text-fg md:max-w-xl md:flex-none`}
+          className={`panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 leading-snug font-bold ${size < 100 ? 'text-[14px]' : 'text-base'} text-fg md:max-w-xl`}
         >
           {text}
         </div>

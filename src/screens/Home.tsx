@@ -17,10 +17,11 @@ export function Home({ navigate }: { navigate: Navigate }) {
   const next = nextTitle(mastered)
 
   return (
-    <main className="flex flex-1 flex-col gap-4 pb-4">
-      <header className="pt-1">
-        {/* Status row on top, then the title on its own full-width line */}
-        <div className="mb-2 flex items-center justify-end gap-2">
+    <main className="flex flex-1 flex-col gap-3 pb-2 md:grid md:grid-cols-2 md:content-start md:gap-x-8 md:gap-y-3">
+      {/* Title and status buttons share one row */}
+      <header className="flex items-center justify-between gap-3 md:col-span-2">
+        <h1 className="display min-w-0 text-[2.15rem] whitespace-nowrap md:text-4xl">Fun with Flags</h1>
+        <div className="flex shrink-0 items-center gap-2">
           {progress.dayStreak.count > 0 && (
             <span className="chip px-3" title="Days in a row">
               <Icon name="fire" /> {progress.dayStreak.count}
@@ -30,12 +31,11 @@ export function Home({ navigate }: { navigate: Navigate }) {
             <Icon name="stats" label="Stats and settings" />
           </button>
         </div>
-        <h1 className="display text-[2.15rem] whitespace-nowrap md:text-5xl">
-          Fun with Flags
-        </h1>
       </header>
 
-      <Mascot mood="wave" size={180} mdSize={240} say={firstVisit ? FIRST_VISIT : undefined} />
+      {/* Left on wider screens: Moonpie and your title */}
+      <div className="flex flex-col gap-3 md:gap-4 md:justify-center">
+      <Mascot mood="wave" size={120} mdSize={180} say={firstVisit ? FIRST_VISIT : undefined} />
 
       <section className="card p-4">
         <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -53,21 +53,24 @@ export function Home({ navigate }: { navigate: Navigate }) {
           </p>
         )}
       </section>
+      </div>
 
+      {/* Right on wider screens: the games */}
+      <div className="flex flex-col gap-3">
       <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl">
         <Icon name="zap" /> 60-second Blitz
       </button>
 
-      <section aria-label="Quiz modes" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section aria-label="Quiz modes" className="grid grid-cols-2 gap-3">
         {QUIZ_MODES.map((mode) => (
           <button
             key={mode}
             onClick={() => navigate({ name: 'setup', mode })}
-            className="tile flex aspect-square flex-col items-center justify-center gap-2 p-3 text-center lg:aspect-[4/3]"
+            className="tile flex min-h-32 flex-col items-center justify-center gap-1 p-3 text-center"
           >
-            <Icon name={MODE_INFO[mode].icon} className="text-4xl text-accent" />
-            <span className="display flex h-11 items-center text-xl">{MODE_INFO[mode].title}</span>
-            <span className="line-clamp-2 h-9 text-sm leading-tight text-muted">{MODE_INFO[mode].blurb}</span>
+            <Icon name={MODE_INFO[mode].icon} className="text-3xl text-accent" />
+            <span className="display text-lg leading-tight">{MODE_INFO[mode].title}</span>
+            <span className="line-clamp-2 text-sm leading-tight text-muted">{MODE_INFO[mode].blurb}</span>
           </button>
         ))}
       </section>
@@ -89,8 +92,9 @@ export function Home({ navigate }: { navigate: Navigate }) {
           )}
         </button>
       </section>
+      </div>
 
-      <p className="mt-auto text-center text-xs text-muted">No ads. No login. Your progress stays on this device.</p>
+      <p className="mt-auto text-center text-xs text-muted md:col-span-2 md:mt-0">No ads. No login. Your progress stays on this device.</p>
     </main>
   )
 }
