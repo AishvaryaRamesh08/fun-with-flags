@@ -184,7 +184,7 @@
           "#eeeeee"
         ]
       },
-      "right": {
+      "correct": {
         "role": "feedback",
         "displayName": "Right Green",
         "canonical": "oklch(62.0% 0.166 148.0)",
@@ -199,7 +199,7 @@
           "#ddf7df"
         ]
       },
-      "right-ink": {
+      "correct-ink": {
         "role": "feedback",
         "displayName": "Right Ink",
         "canonical": "oklch(50.9% 0.138 148.0)",
@@ -214,7 +214,7 @@
           "#e0f5e2"
         ]
       },
-      "right-dim": {
+      "correct-dim": {
         "role": "feedback",
         "displayName": "Mint Wash",
         "canonical": "oklch(95.1% 0.035 153.2)",
@@ -293,9 +293,9 @@
           "accent-deep": "#c25208",
           "accent-dim": "#ffe6d1",
           "on-accent": "#ffffff",
-          "right": "#23a047",
-          "right-ink": "#157a33",
-          "right-dim": "#def6e4",
+          "correct": "#23a047",
+          "correct-ink": "#157a33",
+          "correct-dim": "#def6e4",
           "wrong": "#e5484d",
           "wrong-ink": "#b4232a",
           "wrong-dim": "#fde4e5"
@@ -337,9 +337,9 @@
           "accent-deep": "#c2611c",
           "accent-dim": "#3a2a1f",
           "on-accent": "#1a1006",
-          "right": "#3cc464",
-          "right-ink": "#6fe08f",
-          "right-dim": "#173524",
+          "correct": "#3cc464",
+          "correct-ink": "#6fe08f",
+          "correct-dim": "#173524",
           "wrong": "#ff6b6f",
           "wrong-ink": "#ff9a9d",
           "wrong-dim": "#3d1f22"
@@ -398,7 +398,7 @@
       },
       {
         "name": "lip-right",
-        "value": "0 4px 0 var(--color-right)",
+        "value": "0 4px 0 var(--color-correct)",
         "purpose": "Correct answer tile."
       },
       {
@@ -546,7 +546,7 @@
       "refersTo": "tile",
       "description": "Pressable answer options at rest and after answering: right gets green, wrong gets red, the rest dim.",
       "html": "<div class=\"ds-tiles\"><button class=\"ds-tile\">North Korea</button><button class=\"ds-tile ds-tile-right\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg> Portugal</button><button class=\"ds-tile ds-tile-wrong\"><svg viewBox=\"0 0 24 24\" width=\"1.1em\" height=\"1.1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg> China</button><button class=\"ds-tile ds-tile-dim\">Ivory Coast</button></div>",
-      "css": ".ds-tiles { display: grid; gap: 12px; max-width: 360px; } .ds-tile { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 12px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 var(--color-line); cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms; } .ds-tile:hover { background: var(--color-raised); } .ds-tile:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-line); } .ds-tile:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; } .ds-tile-right { border-color: var(--color-right); background: var(--color-right-dim); color: var(--color-right-ink); box-shadow: 0 4px 0 var(--color-right); } .ds-tile-wrong { border-color: var(--color-wrong); background: var(--color-wrong-dim); color: var(--color-wrong-ink); box-shadow: 0 4px 0 var(--color-wrong); } .ds-tile-dim { opacity: 0.6; }"
+      "css": ".ds-tiles { display: grid; gap: 12px; max-width: 360px; } .ds-tile { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 12px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-fg); font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 var(--color-line); cursor: pointer; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, border-color 120ms; } .ds-tile:hover { background: var(--color-raised); } .ds-tile:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-line); } .ds-tile:focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; } .ds-tile-right { border-color: var(--color-correct); background: var(--color-correct-dim); color: var(--color-correct-ink); box-shadow: 0 4px 0 var(--color-correct); } .ds-tile-wrong { border-color: var(--color-wrong); background: var(--color-wrong-dim); color: var(--color-wrong-ink); box-shadow: 0 4px 0 var(--color-wrong); } .ds-tile-dim { opacity: 0.6; }"
     },
     {
       "name": "Picker Tile",

@@ -25,7 +25,8 @@ const make = async (name, w, h, body) => {
   await p.screenshot({ path: `${out}/${name}`, omitBackground: name.includes('foreground') })
   await p.close()
 }
-const mascot = (size, extra = '') => svg.replace(/width="[\d.]+"/, `width="${size * 0.8}"`).replace(/height="[\d.]+"/, `height="${size}"${extra}`)
+// The app sizes Moonpie with CSS; here he gets explicit pixel dimensions instead
+const mascot = (size) => svg.replace(/ style="[^"]*"/, '').replace('<svg', `<svg width="${size * 0.8}" height="${size}"`)
 // Full icon (iOS + fallback): warm white, Moonpie, orange ground
 await make('icon-only.png', 1024, 1024, `<div style="width:1024px;height:1024px;background:${BG};display:flex;align-items:flex-end;justify-content:center;position:relative">
   <div style="position:absolute;left:0;right:0;bottom:0;height:250px;background:${ACCENT};border-radius:0"></div>
@@ -38,5 +39,10 @@ const splash = (bg, fg) => `<div style="width:2732px;height:2732px;background:${
   ${mascot(700)}<div style="font:900 150px Nunito;letter-spacing:-2px;color:${fg}">Fun with Flags</div></div>`
 await make('splash.png', 2732, 2732, splash(BG, '#3b271a'))
 await make('splash-dark.png', 2732, 2732, splash('#121e28', '#f1f5f8'))
+// Link preview image (shared links on chat apps and social sites)
+await make('../public/og.png', 1200, 630, `<div style="width:1200px;height:630px;background:${BG};display:flex;align-items:center;gap:56px;padding:0 90px;box-sizing:border-box;font-family:Nunito">
+  ${mascot(500)}<div style="flex:1"><div style="font:900 96px/1 Nunito;letter-spacing:-2px;color:#3b271a">Fun with Flags</div>
+  <div style="font:900 40px/1.3 Nunito;color:#7a5c48;margin-top:24px">Learn all 195 flags with a mascot who refuses to be impressed.</div>
+  <div style="display:inline-block;margin-top:36px;padding:16px 30px;border-radius:18px;background:${ACCENT};box-shadow:0 6px 0 #c25208;color:#fff;font:900 32px Nunito;letter-spacing:2px">PLAY FREE</div></div></div>`)
 await browser.close()
 console.log('ok')

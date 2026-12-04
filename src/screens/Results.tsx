@@ -46,8 +46,10 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
   const rows = settings.mode === 'type-it' ? card.rows.filter((r) => r.label !== 'Best streak') : card.rows
 
   return (
+    <>
+    {/* Confetti falls behind the page content */}
+    {(pct >= 70 || (newBest && pct >= 40)) && <Confetti />}
     <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pb-4">
-      {(pct >= 70 || (newBest && pct >= 40)) && <Confetti />}
       <div className="pt-2">
         <Mascot mood={newTitle ? 'eyeroll' : mood} size={180} mdSize={240} say={newTitle ? newTitle.roast : message} />
       </div>
@@ -142,5 +144,6 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
         </section>
       )}
     </main>
+    </>
   )
 }

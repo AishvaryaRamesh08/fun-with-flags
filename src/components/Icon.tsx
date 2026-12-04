@@ -28,6 +28,7 @@ import i_settings from 'lucide-static/icons/sliders-horizontal.svg?raw'
 import i_sound from 'lucide-static/icons/volume-2.svg?raw'
 import i_vibrate from 'lucide-static/icons/vibrate.svg?raw'
 import i_trash from 'lucide-static/icons/trash-2.svg?raw'
+import i_timer from 'lucide-static/icons/timer.svg?raw'
 import i_share from 'lucide-static/icons/share.svg?raw'
 import i_flag from 'lucide-static/icons/flag.svg?raw'
 import i_search from 'lucide-static/icons/search.svg?raw'
@@ -52,6 +53,7 @@ const ICONS = {
   earth: i_earth,
   star: i_star,
   share: i_share,
+  timer: i_timer,
   down: i_down,
   up: i_up,
   prev: i_prev,

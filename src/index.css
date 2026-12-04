@@ -25,9 +25,9 @@
   --color-accent-deep: #c25208;
   --color-accent-dim: #ffe6d1;
   --color-on-accent: #ffffff;
-  --color-right: #23a047;
-  --color-right-ink: #157a33;
-  --color-right-dim: #def6e4;
+  --color-correct: #23a047;
+  --color-correct-ink: #157a33;
+  --color-correct-dim: #def6e4;
   --color-wrong: #e5484d;
   --color-wrong-ink: #b4232a;
   --color-wrong-dim: #fde4e5;
@@ -77,9 +77,9 @@
   --color-accent-deep: #c2611c;
   --color-accent-dim: #3a2a1f;
   --color-on-accent: #1a1006;
-  --color-right: #3cc464;
-  --color-right-ink: #6fe08f;
-  --color-right-dim: #173524;
+  --color-correct: #3cc464;
+  --color-correct-ink: #6fe08f;
+  --color-correct-dim: #173524;
   --color-wrong: #ff6b6f;
   --color-wrong-ink: #ff9a9d;
   --color-wrong-dim: #3d1f22;
@@ -189,6 +189,18 @@ input {
     background: var(--color-raised);
   }
 }
+.btn-right,
+.btn-wrong {
+  color: var(--color-surface);
+}
+.btn-right {
+  @apply border-correct bg-correct;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--color-correct) 70%, black);
+}
+.btn-wrong {
+  @apply border-wrong bg-wrong;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--color-wrong) 70%, black);
+}
 .btn-ghost {
   @apply border-line bg-surface;
   color: var(--color-accent-ink);
@@ -223,8 +235,8 @@ input {
 }
 /* Answer tiles after answering */
 .is-right {
-  @apply border-right bg-right-dim text-right-ink;
-  box-shadow: 0 4px 0 var(--color-right);
+  @apply border-correct bg-correct-dim text-correct-ink;
+  box-shadow: 0 4px 0 var(--color-correct);
 }
 .is-wrong {
   @apply border-wrong bg-wrong-dim text-wrong-ink;
@@ -399,6 +411,12 @@ input {
 }
 
 /* ---------- Game feedback ---------- */
+.feedback-bar {
+  animation: bar-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bar-up {
+  from { transform: translateY(100%); }
+}
 .shake {
   animation: shake 0.35s;
 }

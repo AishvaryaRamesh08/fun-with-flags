@@ -13,7 +13,12 @@ export interface GameSettings {
   difficulty: Difficulty
   /** Number of questions; 0 = all available. Ignored in Blitz. */
   count: number
+  /** Seconds per question (Type It: per flag, as one total clock); 0 or missing = no timer. Ignored in Blitz. */
+  timer?: number
 }
+
+/** Timer choices offered on the setup screen (seconds per question; 0 = off) */
+export const TIMER_CHOICES = [0, 5, 10, 15, 20] as const
 
 export interface Question {
   kind: QuestionKind

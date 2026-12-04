@@ -6,7 +6,7 @@ import { TopBar } from '../components/TopBar'
 import { CONTINENTS, type Continent } from '../data/types'
 import { questionPool } from '../game/engine'
 import { SETUP, pick } from '../game/persona'
-import { DIFFICULTY_INFO, MODE_INFO, type Difficulty, type GameSettings, type Mode } from '../game/types'
+import { DIFFICULTY_INFO, MODE_INFO, TIMER_CHOICES, type Difficulty, type GameSettings, type Mode } from '../game/types'
 import { bestKey, blitzKey, getProgress, useProgress } from '../store/progress'
 
 const COUNTS = [10, 20, 30, 0]
@@ -20,6 +20,7 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
   // Type It lists every flag on one page, so it starts with all of them (Hard)
   const [difficulty, setDifficulty] = useState<Difficulty>(initialMode === 'type-it' ? 'hard' : (last?.difficulty ?? 'easy'))
   const [count, setCount] = useState(last?.count ?? 10)
+  const [timer, setTimer] = useState(last?.timer ?? 0)
 
   const pool = questionPool({ continents, difficulty })
   const poolSizes = Object.fromEntries(
@@ -58,22 +59,21 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
   }
 
   const start = () => {
-    const settings: GameSettings = { mode, continents, difficulty, count }
+    const settings: GameSettings = { mode, continents, difficulty, count, timer: isBlitz ? 0 : timer }
     navigate({ name: 'play', settings, round: Date.now() })
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col lg:max-w-5xl">
       <TopBar title={MODE_INFO[mode].title} onBack={() => navigate({ name: 'home' })} />
 
-      <div className="flex flex-1 flex-col gap-5 pb-28">
-        <Mascot
-          mood={sayMood}
-          size={96}
-          reactionKey={reaction}
-          say={say}
-        />
+      {/* Wide screens: what to play on the left, how to play it on the right, Play button inline */}
+      <div className="flex flex-col gap-5 pb-28 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:pb-4">
+        <div className="lg:col-span-2">
+          <Mascot mood={sayMood} size={80} mdSize={96} reactionKey={reaction} say={say} />
+        </div>
 
+        <div className="flex flex-col gap-5">
         <Section title="Game">
           <div className="grid grid-cols-2 gap-2">
             {MODES.map((m) => (
@@ -100,6 +100,9 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
           </div>
         </Section>
 
+        </div>
+
+        <div className="flex flex-col gap-5">
         <Section title="Difficulty">
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Difficulty">
             {(Object.keys(DIFFICULTY_INFO) as Difficulty[]).map((d) => (
@@ -113,7 +116,7 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
                 }`}
               >
                 <span className="display text-xl">{DIFFICULTY_INFO[d].label}</span>
-                <span className={`font-cond text-xs whitespace-nowrap uppercase ${difficulty === d ? '' : 'text-muted'}`}>{poolSizes[d]} countries</span>
+                <span className={`text-xs font-bold whitespace-nowrap ${difficulty === d ? '' : 'text-muted'}`}>{poolSizes[d]} countries</span>
               </button>
             ))}
           </div>
@@ -135,14 +138,36 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
           </Section>
         )}
 
+        {!isBlitz && (
+          <Section title="Timer" note={mode === 'type-it' ? 'Per flag, as one clock' : 'Per question'}>
+            <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Time per question">
+              {TIMER_CHOICES.map((t) => (
+                <button
+                  key={t}
+                  role="radio"
+                  aria-checked={timer === t}
+                  className="chip h-11 px-1 text-sm whitespace-nowrap"
+                  onClick={() => {
+                    setTimer(t)
+                    comment(t === 0 ? 'No timer. Take all the time you need. I’ll be here. Aging.' : t <= 5 ? 'Five seconds? Bold. Let’s see how that ends.' : 'A timer. Finally, some stakes.', t && t <= 5 ? 'smug' : 'eyeroll')
+                  }}
+                >
+                  {t === 0 ? 'Off' : `${t}s`}
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
+
         {best !== undefined && (
-          <p className="text-center font-cond text-lg text-muted uppercase">
+          <p className="text-center font-bold text-muted">
             <Icon name="trophy" /> Your best here: {isBlitz ? `${best} points` : `${best}%`}
           </p>
         )}
+        </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-md bg-bg/95 px-4 pt-6 backdrop-blur md:max-w-3xl md:px-8 pb-[max(env(safe-area-inset-bottom),16px)]">
+      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-md bg-bg/95 px-4 pt-6 backdrop-blur md:max-w-3xl md:px-8 pb-[max(env(safe-area-inset-bottom),16px)] lg:static lg:ml-auto lg:w-1/2 lg:max-w-none lg:bg-transparent lg:p-0 lg:pl-5 lg:backdrop-blur-none">
         <button onClick={start} className="btn btn-primary w-full text-2xl">
           <Icon name={isBlitz ? 'zap' : mode === 'type-it' ? 'keyboard' : 'play'} />
           {isBlitz ? 'Start Blitz' : mode === 'type-it' ? 'Start typing' : 'Play'}
@@ -157,7 +182,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <section>
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="display text-xl">{title}</h2>
-        {note && <span className="font-cond text-sm text-muted uppercase">{note}</span>}
+        {note && <span className="text-sm font-bold text-muted">{note}</span>}
       </div>
       {children}
     </section>

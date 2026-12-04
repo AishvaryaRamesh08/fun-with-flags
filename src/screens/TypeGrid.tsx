@@ -155,13 +155,39 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
     setTimeout(() => setWrongCode(null), 450)
   }
 
-  const giveUp = () => {
-    if (!confirm(`Show the answers for the ${total - solved.size} flags you haven't named yet?`)) return
+  const reveal = () => {
     setRevealed(true)
     setMood('facepalm')
     setReaction((r) => r + 1)
     setLine(pick(TYPE_IT.gaveUp))
   }
+  const giveUp = () => {
+    if (confirm(`Show the answers for the ${total - solved.size} flags you haven't named yet?`)) reveal()
+  }
+
+  // Optional clock: the timer setting is seconds per flag, added up into one countdown for the page
+  const clockTotal = (settings.timer ?? 0) * total
+  const [clockLeft, setClockLeft] = useState(clockTotal)
+  const stopped = revealed || done
+  const revealRef = useRef(reveal)
+  useEffect(() => {
+    revealRef.current = reveal
+  })
+  useEffect(() => {
+    if (!clockTotal || stopped) return
+    const end = Date.now() + clockLeft * 1000
+    const id = setInterval(() => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000))
+      setClockLeft(left)
+      if (left === 0) {
+        clearInterval(id)
+        revealRef.current()
+        setLine(`Time’s up. ${pick(TYPE_IT.gaveUp)}`)
+      }
+    }, 250)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clockTotal, stopped])
 
   /** Clear every answer on this page and start fresh (new random order too) */
   const restart = () => {
@@ -192,8 +218,15 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
           <div className="flex-1">
             <div className="flex items-baseline justify-between">
               <h1 className="display text-[1.7rem]">Type It</h1>
-              <span className="display text-xl tabular-nums">
-                {solved.size}/{total}
+              <span className="flex items-baseline gap-3">
+                {clockTotal > 0 && (
+                  <span role="timer" aria-label={`${clockLeft} seconds left`} className={`flex items-center gap-1 font-extrabold tabular-nums ${clockLeft <= 10 && !stopped ? 'text-wrong-ink' : 'text-muted'}`}>
+                    <Icon name="timer" /> {Math.floor(clockLeft / 60)}:{String(clockLeft % 60).padStart(2, '0')}
+                  </span>
+                )}
+                <span className="display text-xl tabular-nums">
+                  {solved.size}/{total}
+                </span>
               </span>
             </div>
             <div className="bar mt-1">
@@ -251,15 +284,15 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
           return (
             <li
               key={c.code}
-              className={`card flex flex-col gap-2 p-2 ${isSolved ? '!border-right' : revealed ? '!border-wrong' : ''} ${
+              className={`card flex flex-col gap-2 p-2 ${isSolved ? '!border-correct' : revealed ? '!border-wrong' : ''} ${
                 wrongCode === c.code ? 'shake' : ''
               }`}
             >
               <Flag country={c} variant="thumb" revealName={isSolved || revealed} />
               {isSolved || revealed ? (
                 <p
-                  className={`flex h-11 items-center justify-center rounded-[10px] px-1 text-center font-extrabold leading-tight ${c.name.length > 24 ? 'text-[11px]' : 'text-sm'} ${
-                    isSolved ? 'pop-in bg-right-dim text-right-ink' : 'bg-wrong-dim text-wrong-ink'
+                  className={`flex h-11 items-center justify-center rounded-[10px] px-1 text-center font-extrabold leading-tight ${c.name.length > 24 ? 'text-xs' : 'text-sm'} ${
+                    isSolved ? 'pop-in bg-correct-dim text-correct-ink' : 'bg-wrong-dim text-wrong-ink'
                   }`}
                 >
                   <span className="line-clamp-2">{c.name}</span>
