@@ -3,6 +3,7 @@ import type { Navigate } from '../App'
 import { Confetti } from '../components/Confetti'
 import { Flag } from '../components/Flag'
 import { feedback } from '../components/feedback'
+import { DeveloperButton } from '../components/DeveloperCard'
 import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
 import type { Country } from '../data/types'
@@ -233,6 +234,7 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
               <div style={{ width: `${(solved.size / total) * 100}%` }} />
             </div>
           </div>
+          <DeveloperButton />
         </header>
         <div className="md:mt-2 md:grid md:grid-cols-2 md:gap-2">
         <div className="mt-2 grid grid-cols-2 gap-2 md:mt-0" role="radiogroup" aria-label="Order">

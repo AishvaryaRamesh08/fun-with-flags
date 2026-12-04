@@ -419,6 +419,15 @@ input {
   from { transform: scale(0.6); opacity: 0; }
 }
 
+/* ---------- Meet the developer card ---------- */
+.dev-card::backdrop {
+  background: rgb(20 12 6 / 0.45);
+}
+.dev-card[open] {
+  animation: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+
 /* ---------- Game feedback ---------- */
 .feedback-bar {
   animation: bar-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);

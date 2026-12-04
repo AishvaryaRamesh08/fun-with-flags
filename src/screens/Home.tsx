@@ -1,4 +1,5 @@
 import type { Navigate } from '../App'
+import { DeveloperButton, SiteFooter } from '../components/DeveloperCard'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { FIRST_VISIT, nextTitle, titleFor } from '../game/persona'
@@ -23,13 +24,14 @@ export function Home({ navigate }: { navigate: Navigate }) {
         <h1 className="display min-w-0 text-[2.15rem] whitespace-nowrap md:text-5xl md:short:text-4xl">Fun with Flags</h1>
         <div className="flex shrink-0 items-center gap-2 md:absolute md:top-0 md:right-0">
           {progress.dayStreak.count > 0 && (
-            <span className="chip px-3" title="Days in a row">
+            <span className="chip hidden px-3 md:inline-flex" title="Days in a row">
               <Icon name="fire" /> {progress.dayStreak.count}
             </span>
           )}
           <button onClick={() => navigate({ name: 'stats' })} className="icon-btn" aria-label="Stats and settings">
             <Icon name="stats" label="Stats and settings" />
           </button>
+          <DeveloperButton />
         </div>
       </header>
 
@@ -50,11 +52,19 @@ export function Home({ navigate }: { navigate: Navigate }) {
             <div className="bar">
               <div style={{ width: `${(mastered / ALL_COUNTRIES.length) * 100}%` }} />
             </div>
-            {next && (
-              <p className="mt-2 text-xs text-muted">
-                {next.at - mastered} more to become <span className="font-bold text-fg">{next.name}</span>
-              </p>
-            )}
+            <div className="mt-2 flex items-baseline justify-between gap-2 text-xs text-muted">
+              {next && (
+                <p>
+                  {next.at - mastered} more to become <span className="font-bold text-fg">{next.name}</span>
+                </p>
+              )}
+              {/* On phones the day streak lives here, to keep the top bar to one line */}
+              {progress.dayStreak.count > 0 && (
+                <span className="shrink-0 font-bold md:hidden" title="Days in a row">
+                  <Icon name="fire" className="text-accent" /> {progress.dayStreak.count}-day streak
+                </span>
+              )}
+            </div>
           </div>
           <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl md:min-h-[clamp(4rem,9vh,5.5rem)] md:text-3xl md:short:text-2xl">
             <Icon name="zap" /> 60-second Blitz
@@ -69,7 +79,7 @@ export function Home({ navigate }: { navigate: Navigate }) {
             <button
               key={mode}
               onClick={() => navigate({ name: 'setup', mode })}
-              className="tile flex min-h-32 flex-col items-center justify-center gap-1 p-3 text-center md:min-h-[clamp(8rem,18vh,13rem)] md:gap-2 md:short:min-h-24 md:short:gap-1"
+              className="tile flex min-h-28 flex-col items-center justify-center gap-1 p-3 text-center md:min-h-[clamp(8rem,18vh,13rem)] md:gap-2 md:short:min-h-24 md:short:gap-1"
             >
               <Icon name={MODE_INFO[mode].icon} className="text-3xl text-accent lg:text-4xl md:short:text-3xl" />
               <span className="display text-lg leading-tight lg:text-xl md:short:text-lg">{MODE_INFO[mode].title}</span>
@@ -97,16 +107,7 @@ export function Home({ navigate }: { navigate: Navigate }) {
         </section>
       </div>
 
-      <footer className="flex flex-wrap items-center justify-center gap-x-2 text-center text-xs text-muted">
-        <span>No ads. No login. Your progress stays on this device.</span>
-        <span aria-hidden>·</span>
-        <span>
-          Developed by{' '}
-          <a href="https://aishvaryaramesh08.github.io/" target="_blank" rel="noopener" className="font-extrabold text-accent underline underline-offset-2">
-            Aishvarya Ramesh
-          </a>
-        </span>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

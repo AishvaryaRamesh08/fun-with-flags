@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Navigate } from '../App'
 import { Flag } from '../components/Flag'
 import { feedback } from '../components/feedback'
+import { DeveloperButton } from '../components/DeveloperCard'
 import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
 import type { Country } from '../data/types'
@@ -311,6 +312,7 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
         <span className="chip px-3 tabular-nums" aria-label="Score">
           <Icon name="star" /> {blitz ? stats.points : stats.correct}
         </span>
+        <DeveloperButton />
       </header>
 
       <div className="mt-2 mb-2 flex min-h-[100px] items-end md:min-h-[140px]">

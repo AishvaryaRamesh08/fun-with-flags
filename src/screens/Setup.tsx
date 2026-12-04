@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Navigate } from '../App'
 import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
+import { SiteFooter } from '../components/DeveloperCard'
 import { TopBar } from '../components/TopBar'
 import { CONTINENTS, type Continent } from '../data/types'
 import { questionPool } from '../game/engine'
@@ -68,7 +69,7 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
       <TopBar title={MODE_INFO[mode].title} onBack={() => navigate({ name: 'home' })} />
 
       {/* Wide screens: what to play on the left, how to play it on the right, Play button inline */}
-      <div className="flex flex-col gap-5 pb-28 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:pb-4">
+      <div className="flex flex-col gap-5 pb-4 lg:grid lg:grid-cols-2 lg:gap-x-10">
         <div className="lg:col-span-2">
           <Mascot mood={sayMood} size={80} mdSize={96} reactionKey={reaction} say={say} />
         </div>
@@ -173,6 +174,8 @@ export function Setup({ initialMode, navigate }: { initialMode: Mode; navigate: 
           {isBlitz ? 'Start Blitz' : mode === 'type-it' ? 'Start typing' : 'Play'}
         </button>
       </div>
+      {/* Kept clear of the Play bar pinned to the bottom on phones */}
+      <SiteFooter className="mt-4 pb-28 lg:pb-0" />
     </main>
   )
 }
