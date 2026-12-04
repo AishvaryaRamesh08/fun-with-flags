@@ -24,8 +24,7 @@ export function DeveloperButton() {
 const LINKS = [
   { href: DEVELOPER.portfolio, label: 'Portfolio', detail: 'aishvaryaramesh08.github.io', icon: <Icon name="globe" /> },
   { href: DEVELOPER.linkedin, label: 'LinkedIn', detail: 'in/aishvarya-ramesh', icon: <BrandIcon name="linkedin" /> },
-  { href: DEVELOPER.repo, label: 'This project on GitHub', detail: 'Source code, issues and fixes', icon: <BrandIcon name="github" /> },
-  { href: DEVELOPER.github, label: 'More projects', detail: 'All my repositories on GitHub', icon: <Icon name="code" /> },
+  { href: DEVELOPER.repo, label: 'GitHub', detail: 'Fun with Flags source code', icon: <BrandIcon name="github" /> },
 ]
 
 /** Mounted once in App; a modal dialog (Esc, the close button or a tap outside closes it) */
@@ -104,7 +103,7 @@ export function SiteFooter({ className = '' }: { className?: string }) {
         <a href={DEVELOPER.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
           <BrandIcon name="linkedin" />
         </a>
-        <a href={DEVELOPER.repo} target="_blank" rel="noopener" aria-label="This project on GitHub" title="This project on GitHub" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
+        <a href={DEVELOPER.repo} target="_blank" rel="noopener" aria-label="GitHub" title="Fun with Flags on GitHub" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
           <BrandIcon name="github" />
         </a>
       </span>

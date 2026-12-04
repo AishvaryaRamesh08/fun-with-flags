@@ -29,7 +29,6 @@ import i_sound from 'lucide-static/icons/volume-2.svg?raw'
 import i_vibrate from 'lucide-static/icons/vibrate.svg?raw'
 import i_trash from 'lucide-static/icons/trash-2.svg?raw'
 import i_globe from 'lucide-static/icons/globe.svg?raw'
-import i_code from 'lucide-static/icons/code-xml.svg?raw'
 import i_external from 'lucide-static/icons/external-link.svg?raw'
 import i_timer from 'lucide-static/icons/timer.svg?raw'
 import i_share from 'lucide-static/icons/share.svg?raw'
@@ -58,7 +57,6 @@ const ICONS = {
   share: i_share,
   timer: i_timer,
   globe: i_globe,
-  code: i_code,
   external: i_external,
   down: i_down,
   up: i_up,

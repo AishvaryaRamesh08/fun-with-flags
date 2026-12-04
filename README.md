@@ -169,7 +169,7 @@ Fun with Flags is designed and built by **Aishvarya Ramesh**: MS MIS at Texas A&
 
 - 🌐 **Portfolio:** [aishvaryaramesh08.github.io](https://aishvaryaramesh08.github.io/)
 - 💼 **LinkedIn:** [linkedin.com/in/aishvarya-ramesh](https://www.linkedin.com/in/aishvarya-ramesh/)
-- 🐙 **GitHub:** [github.com/AishvaryaRamesh08](https://github.com/AishvaryaRamesh08)
+- 🐙 **GitHub:** [AishvaryaRamesh08/fun-with-flags](https://github.com/AishvaryaRamesh08/fun-with-flags)
 
 In the game, the GitHub button in the top bar (and the credit in every footer) opens a *Meet the developer* card with these links.
 

@@ -242,7 +242,8 @@ test('Meet the developer: the GitHub button and the footer credit open a card wi
     await expect(card).toBeVisible()
     await expect(card.getByRole('link', { name: /portfolio/i })).toHaveAttribute('href', 'https://aishvaryaramesh08.github.io/')
     await expect(card.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/aishvarya-ramesh/')
-    await expect(card.getByRole('link', { name: /this project on github/i })).toHaveAttribute('href', 'https://github.com/AishvaryaRamesh08/fun-with-flags')
+    await expect(card.getByRole('link', { name: /github/i })).toHaveAttribute('href', 'https://github.com/AishvaryaRamesh08/fun-with-flags')
+    await expect(card.getByRole('link')).toHaveCount(3)
   }
   // Top bar on Home
   await page.getByRole('button', { name: 'Meet the developer' }).click()
