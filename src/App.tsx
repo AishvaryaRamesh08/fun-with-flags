@@ -8,6 +8,7 @@ import { Results } from './screens/Results'
 import { Setup } from './screens/Setup'
 import { Stats } from './screens/Stats'
 import { TypeGrid } from './screens/TypeGrid'
+import { DeveloperCard } from './components/DeveloperCard'
 import { appReady, syncStatusBar } from './native'
 import { useProgress } from './store/progress'
 
@@ -67,6 +68,7 @@ export default function App() {
       {screen.name === 'results' && <Results result={screen.result} navigate={navigate} />}
       {screen.name === 'flashcards' && <Flashcards reviewOnly={screen.reviewOnly} only={screen.only} navigate={navigate} />}
       {screen.name === 'stats' && <Stats navigate={navigate} />}
+      <DeveloperCard />
     </div>
   )
 }

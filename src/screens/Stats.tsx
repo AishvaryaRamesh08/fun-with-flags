@@ -3,6 +3,7 @@ import type { Navigate } from '../App'
 import { Icon, type IconName } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { STATS, TITLES, pick, titleFor } from '../game/persona'
+import { SiteFooter } from '../components/DeveloperCard'
 import { TopBar } from '../components/TopBar'
 import { CONTINENTS } from '../data/types'
 import { ALL_COUNTRIES } from '../game/engine'
@@ -183,9 +184,10 @@ export function Stats({ navigate }: { navigate: Navigate }) {
         </button>
       </section>
 
-      <p className="text-center text-xs text-muted lg:col-span-2">
-        Flags from flag-icons · Icons from Lucide · Country data from mledoze/countries
-      </p>
+      <div className="flex flex-col gap-2 lg:col-span-2">
+        <SiteFooter />
+        <p className="text-center text-xs text-muted">Flags from flag-icons · Icons from Lucide · Country data from mledoze/countries</p>
+      </div>
     </main>
   )
 }

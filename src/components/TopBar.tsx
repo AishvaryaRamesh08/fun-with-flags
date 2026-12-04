@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DeveloperButton } from './DeveloperCard'
 import { Icon } from './Icon'
 
 /** Screen header: back button + title */
@@ -14,6 +15,7 @@ export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack: ()
         {text ?? title}
       </h1>
       {right}
+      <DeveloperButton />
     </header>
   )
 }

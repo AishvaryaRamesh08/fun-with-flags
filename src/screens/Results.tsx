@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Navigate } from '../App'
 import { Confetti } from '../components/Confetti'
+import { DeveloperButton } from '../components/DeveloperCard'
 import { Flag } from '../components/Flag'
+import { SiteFooter } from '../components/DeveloperCard'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { RESULT_MOOD, reportCard, resultLine, resultTier, titleFor } from '../game/persona'
@@ -50,7 +52,10 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
     {/* Confetti falls behind the page content */}
     {(pct >= 70 || (newBest && pct >= 40)) && <Confetti />}
     <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pb-4">
-      <div className="pt-2">
+      <div className="relative pt-2">
+        <div className="absolute top-0 right-0 z-10">
+          <DeveloperButton />
+        </div>
         <Mascot mood={newTitle ? 'eyeroll' : mood} size={180} mdSize={240} say={newTitle ? newTitle.roast : message} />
       </div>
 
@@ -143,6 +148,7 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
           </ul>
         </section>
       )}
+      <SiteFooter className="mt-2" />
     </main>
     </>
   )

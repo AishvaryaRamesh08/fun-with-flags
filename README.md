@@ -4,6 +4,8 @@
 
 Free, no ads, no login, no tracking. Works offline, on phones and computers, and as an Android or iPhone app.
 
+Built by **[Aishvarya Ramesh](https://aishvaryaramesh08.github.io/)** · [Portfolio](https://aishvaryaramesh08.github.io/) · [LinkedIn](https://www.linkedin.com/in/aishvarya-ramesh/)
+
 **▶ Play now:** https://aishvaryaramesh08.github.io/fun-with-flags/
 
 <p align="center">
@@ -161,11 +163,21 @@ Every push to `main` is tested and deployed to GitHub Pages automatically, and t
 
 ---
 
+## Meet the developer
+
+Fun with Flags is designed and built by **Aishvarya Ramesh**: MS MIS at Texas A&M, previously Senior Software Engineer, Data Engineering at Wells Fargo.
+
+- 🌐 **Portfolio:** [aishvaryaramesh08.github.io](https://aishvaryaramesh08.github.io/)
+- 💼 **LinkedIn:** [linkedin.com/in/aishvarya-ramesh](https://www.linkedin.com/in/aishvarya-ramesh/)
+- 🐙 **GitHub:** [github.com/AishvaryaRamesh08](https://github.com/AishvaryaRamesh08)
+
+In the game, the GitHub button in the top bar (and the credit in every footer) opens a *Meet the developer* card with these links.
+
+---
+
 ## Credits
 
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
-- Icons: [Lucide](https://lucide.dev) (ISC).
+- Icons: [Lucide](https://lucide.dev) (ISC); GitHub mark from [Octicons](https://github.com/primer/octicons) (MIT).
 - Typeface: [Nunito](https://fonts.google.com/specimen/Nunito) (OFL).
 - Country data: [mledoze/countries](https://github.com/mledoze/countries) (ODbL).
-
-Designed and developed by **[Aishvarya Ramesh](https://aishvaryaramesh08.github.io/)**.

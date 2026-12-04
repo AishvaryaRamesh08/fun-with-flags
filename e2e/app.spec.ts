@@ -12,7 +12,8 @@ test('home loads with all games, Moonpie greets you, no errors', async ({ page }
   await expect(page.locator('section[aria-label="Quiz modes"] button')).toHaveCount(4)
   await expect(page.locator('.panda-bubble')).toContainText(/Fun with Flags|disappointment/)
   await expect(page.getByRole('img', { name: /Moonpie/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Aishvarya Ramesh' })).toHaveAttribute('href', 'https://aishvaryaramesh08.github.io/')
+  await expect(page.getByRole('button', { name: 'Aishvarya Ramesh' })).toBeVisible()
+  await expect(page.locator('footer').getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://aishvaryaramesh08.github.io/')
   // Home fits on one screen, no scrolling
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
   await expectNoSideScroll(page)
@@ -231,5 +232,33 @@ test('Timer: an unanswered question times out and counts as wrong; Type It gets 
   await expect(page.getByRole('timer')).toContainText(/0:(20|19)/)
   await page.clock.runFor(21_000)
   await expect(page.getByRole('button', { name: /see results/i })).toBeVisible()
+  con.assertClean()
+})
+
+test('Meet the developer: the GitHub button and the footer credit open a card with every link', async ({ page }) => {
+  const con = watchConsole(page)
+  const card = page.getByRole('dialog', { name: 'Meet the developer' })
+  const checkLinks = async () => {
+    await expect(card).toBeVisible()
+    await expect(card.getByRole('link', { name: /portfolio/i })).toHaveAttribute('href', 'https://aishvaryaramesh08.github.io/')
+    await expect(card.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/aishvarya-ramesh/')
+    await expect(card.getByRole('link', { name: /this project on github/i })).toHaveAttribute('href', 'https://github.com/AishvaryaRamesh08/fun-with-flags')
+  }
+  // Top bar on Home
+  await page.getByRole('button', { name: 'Meet the developer' }).click()
+  await checkLinks()
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
+  // Footer credit on Home
+  await page.getByRole('button', { name: 'Aishvarya Ramesh' }).click()
+  await checkLinks()
+  await card.getByRole('button', { name: 'Close' }).click()
+  await expect(card).toBeHidden()
+  // Top bar on another screen, and the footer links
+  await page.getByRole('button', { name: /stats and settings/i }).click()
+  await page.getByRole('button', { name: 'Meet the developer' }).click()
+  await checkLinks()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('footer').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/aishvarya-ramesh/')
   con.assertClean()
 })

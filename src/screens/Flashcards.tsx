@@ -3,6 +3,7 @@ import type { Navigate } from '../App'
 import { FlashCard } from '../components/FlashCard'
 import { Icon } from '../components/Icon'
 import { Mascot, type Mood } from '../components/Mascot'
+import { SiteFooter } from '../components/DeveloperCard'
 import { TopBar } from '../components/TopBar'
 import { CONTINENTS, type Continent, type Country } from '../data/types'
 import { ALL_COUNTRIES, countryByCode } from '../game/engine'
@@ -217,6 +218,7 @@ export function Flashcards({ navigate, reviewOnly = false, only }: Props) {
           </div>
         </div>
       )}
+      <SiteFooter className="mt-6" />
     </main>
   )
 }
