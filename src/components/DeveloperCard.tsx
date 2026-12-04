@@ -22,9 +22,9 @@ export function DeveloperButton() {
 }
 
 const LINKS = [
-  { href: DEVELOPER.portfolio, label: 'Portfolio', detail: 'aishvaryaramesh08.github.io', icon: <Icon name="globe" /> },
-  { href: DEVELOPER.linkedin, label: 'LinkedIn', detail: 'in/aishvarya-ramesh', icon: <BrandIcon name="linkedin" /> },
-  { href: DEVELOPER.repo, label: 'GitHub', detail: 'Fun with Flags source code', icon: <BrandIcon name="github" /> },
+  { href: DEVELOPER.portfolio, label: 'Portfolio', icon: <Icon name="globe" /> },
+  { href: DEVELOPER.linkedin, label: 'LinkedIn', icon: <BrandIcon name="linkedin" /> },
+  { href: DEVELOPER.repo, label: 'GitHub', icon: <BrandIcon name="github" /> },
 ]
 
 /** Mounted once in App; a modal dialog (Esc, the close button or a tap outside closes it) */
@@ -68,10 +68,7 @@ export function DeveloperCard() {
             <li key={l.href}>
               <a href={l.href} target="_blank" rel="noopener" className="tile flex items-center gap-3 px-4 py-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-dim text-xl text-accent">{l.icon}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">{l.label}</span>
-                  <span className="block truncate text-sm text-muted">{l.detail}</span>
-                </span>
+                <span className="min-w-0 flex-1 font-extrabold">{l.label}</span>
                 <Icon name="external" className="text-muted" />
               </a>
             </li>
@@ -103,7 +100,7 @@ export function SiteFooter({ className = '' }: { className?: string }) {
         <a href={DEVELOPER.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
           <BrandIcon name="linkedin" />
         </a>
-        <a href={DEVELOPER.repo} target="_blank" rel="noopener" aria-label="GitHub" title="Fun with Flags on GitHub" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
+        <a href={DEVELOPER.repo} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub" className="grid h-5 w-5 place-items-center rounded-full text-sm hover:text-accent">
           <BrandIcon name="github" />
         </a>
       </span>

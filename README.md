@@ -167,9 +167,9 @@ Every push to `main` is tested and deployed to GitHub Pages automatically, and t
 
 Fun with Flags is designed and built by **Aishvarya Ramesh**: MS MIS at Texas A&M, previously Senior Software Engineer, Data Engineering at Wells Fargo.
 
-- 🌐 **Portfolio:** [aishvaryaramesh08.github.io](https://aishvaryaramesh08.github.io/)
-- 💼 **LinkedIn:** [linkedin.com/in/aishvarya-ramesh](https://www.linkedin.com/in/aishvarya-ramesh/)
-- 🐙 **GitHub:** [AishvaryaRamesh08/fun-with-flags](https://github.com/AishvaryaRamesh08/fun-with-flags)
+- 🌐 [Portfolio](https://aishvaryaramesh08.github.io/)
+- 💼 [LinkedIn](https://www.linkedin.com/in/aishvarya-ramesh/)
+- 🐙 [GitHub](https://github.com/AishvaryaRamesh08/fun-with-flags)
 
 In the game, the GitHub button in the top bar (and the credit in every footer) opens a *Meet the developer* card with these links.
 
