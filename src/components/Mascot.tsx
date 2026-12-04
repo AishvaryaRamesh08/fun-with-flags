@@ -60,6 +60,8 @@ interface Props {
   size?: number
   /** Changes whenever a new reaction should play, so the animation restarts */
   reactionKey?: string | number
+  /** Size from the md breakpoint up (defaults to `size`) */
+  mdSize?: number
   /** Tapping him gets a (increasingly irritated) reaction. On by default. */
   pokeable?: boolean
 }
@@ -67,7 +69,7 @@ interface Props {
 /** Faces for poke levels 0–3 */
 const POKE_MOODS: Mood[] = ['smug', 'eyeroll', 'facepalm', 'facepalm']
 
-export function Mascot({ mood: baseMood = 'idle', say, size = 96, reactionKey, pokeable = true }: Props) {
+export function Mascot({ mood: baseMood = 'idle', say, size = 96, mdSize, reactionKey, pokeable = true }: Props) {
   const uid = useId().replace(/:/g, '')
   // A poke reaction lasts until the next real reaction (new mood, line or reactionKey)
   const sig = `${baseMood}|${reactionKey}|${say}`
@@ -95,9 +97,8 @@ export function Mascot({ mood: baseMood = 'idle', say, size = 96, reactionKey, p
       <MaybeButton pokeable={pokeable} onPoke={onPoke}>
       <svg
         key={svgKey}
-        className={`cutout cutout-${mood} shrink-0${poked ? ' cutout-poked' : ''}`}
-        width={size * 0.8}
-        height={size}
+        className={`cutout cutout-${mood} mascot-svg shrink-0${poked ? ' cutout-poked' : ''}`}
+        style={{ '--mh': `${size}px`, '--mh-md': `${mdSize ?? size}px` } as React.CSSProperties}
         viewBox="0 0 120 150"
         role="img"
         aria-label={`${MASCOT_NAME} looks ${LABEL[mood]}`}
@@ -165,7 +166,7 @@ export function Mascot({ mood: baseMood = 'idle', say, size = 96, reactionKey, p
       {text && (
         <div
           key={`b-${svgKey}-${text}`}
-          className="panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 text-[15px] leading-snug font-bold text-fg md:max-w-xl md:flex-none"
+          className={`panda-bubble relative mb-6 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line-strong bg-surface px-3.5 py-2.5 leading-snug font-bold ${size < 100 ? 'text-[14px]' : 'text-[15px]'} text-fg md:max-w-xl md:flex-none`}
         >
           {text}
         </div>

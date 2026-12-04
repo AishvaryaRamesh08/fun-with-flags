@@ -19,3 +19,7 @@ Mode: Operate (game UI, phone-first). Experience moments: Moonpie reactions, res
 - Moonpie stays the paper cut-out mascot and the star: bigger on Home and Results, rounded speech bubble with a tail toward him, tap to poke.
 - Motion: snappy press feedback, bubble pop, card swish between questions; reduced-motion respected.
 - Anti-references: the previous VT323/monospace terminal look, scanlines, glow, bracket buttons.
+
+## FORM
+seed: seed:2c9abe4fec84f4e3
+The owner was dealt concept worlds from this seed and chose the category standard (canon) instead; no dealt world is in use.

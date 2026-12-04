@@ -46,23 +46,21 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
   const rows = settings.mode === 'type-it' ? card.rows.filter((r) => r.label !== 'Best streak') : card.rows
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pb-4">
+    <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pb-4">
       {(pct >= 70 || (newBest && pct >= 40)) && <Confetti />}
       <div className="pt-2">
-        <Mascot mood={newTitle ? 'eyeroll' : mood} size={132} say={newTitle ? newTitle.roast : message} />
+        <Mascot mood={newTitle ? 'eyeroll' : mood} size={180} mdSize={240} say={newTitle ? newTitle.roast : message} />
       </div>
 
       {newTitle && (
         <section className="card pop-in border-accent p-4 text-center" aria-live="polite">
-          <p className="font-cond text-xs text-muted uppercase">New title unlocked</p>
-          <p className="display text-2xl leading-tight text-accent">{newTitle.name}</p>
+          <p className="display text-2xl leading-tight">
+            You’re now <span className="text-accent">{newTitle.name}</span>
+          </p>
         </section>
       )}
 
       <section className="card p-5 text-center">
-        <p className="font-cond text-sm text-muted uppercase">
-          {MODE_INFO[settings.mode].title} · {DIFFICULTY_INFO[settings.difficulty].label}
-        </p>
         {blitz ? (
           <>
             <p className="display my-1 text-7xl text-accent">{score}</p>
@@ -76,6 +74,9 @@ export function Results({ result, navigate }: { result: GameResult; navigate: Na
             <p className="font-bold">{pct}% correct</p>
           </>
         )}
+        <p className="mt-1 text-sm text-muted">
+          {MODE_INFO[settings.mode].title} · {DIFFICULTY_INFO[settings.difficulty].label}
+        </p>
         <div className="mt-3 flex justify-center gap-2">
           {settings.mode !== 'type-it' && <span className="chip"><Icon name="fire" /> Best streak {bestStreak}</span>}
           {newBest && <span className="chip pop-in" aria-pressed="true"><Icon name="trophy" /> New best</span>}

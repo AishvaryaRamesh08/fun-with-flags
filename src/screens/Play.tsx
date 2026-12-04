@@ -282,8 +282,8 @@ export function Play({ settings, navigate }: { settings: GameSettings; navigate:
         </span>
       </header>
 
-      <div className="mb-2 flex h-[96px] items-end">
-        <Mascot mood={mood} size={88} reactionKey={reaction} say={line} />
+      <div className="mt-3 mb-2 flex min-h-[132px] items-end">
+        <Mascot mood={mood} size={88} mdSize={130} reactionKey={reaction} say={line} />
       </div>
 
       <div key={qid} className={leaving ? 'card-swish-out' : 'card-swish-in'}>

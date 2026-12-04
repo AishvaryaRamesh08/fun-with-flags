@@ -2,7 +2,6 @@ import type { Navigate } from '../App'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { FIRST_VISIT, nextTitle, titleFor } from '../game/persona'
-import { Typewriter } from '../components/Typewriter'
 import { ALL_COUNTRIES } from '../game/engine'
 import { MODE_INFO, type Mode } from '../game/types'
 import { isMastered, reviewCodes, useProgress } from '../store/progress'
@@ -32,11 +31,11 @@ export function Home({ navigate }: { navigate: Navigate }) {
           </button>
         </div>
         <h1 className="display text-[2.15rem] whitespace-nowrap md:text-5xl">
-          <Typewriter text="Fun with Flags" speed={45} />
+          Fun with Flags
         </h1>
       </header>
 
-      <Mascot mood="wave" size={140} say={firstVisit ? FIRST_VISIT : undefined} />
+      <Mascot mood="wave" size={180} mdSize={240} say={firstVisit ? FIRST_VISIT : undefined} />
 
       <section className="card p-4">
         <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -55,7 +54,7 @@ export function Home({ navigate }: { navigate: Navigate }) {
         )}
       </section>
 
-      <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-3xl">
+      <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl">
         <Icon name="zap" /> 60-second Blitz
       </button>
 

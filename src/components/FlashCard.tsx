@@ -117,7 +117,7 @@ function ExtraIcon({ icon, label, large, onOpen }: { icon: IconName; label: stri
         e.stopPropagation()
         onOpen()
       }}
-      className={`grid place-items-center rounded-[var(--radius-ui)] border border-line bg-surface leading-none text-accent active:scale-90 ${large ? 'h-9 w-9 text-lg' : 'h-6 w-6 text-xs'}`}
+      className={`grid place-items-center rounded-[var(--radius-ui)] border-2 border-line bg-surface leading-none text-accent active:scale-90 ${large ? 'h-9 w-9 text-lg' : 'h-6 w-6 text-xs'}`}
     >
       <Icon name={icon} />
     </button>

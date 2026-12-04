@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
-import { Typewriter } from './Typewriter'
 
-/** Screen header: back button + a title that types itself out */
+/** Screen header: back button + title */
 export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack: () => void; right?: ReactNode }) {
   const text = typeof title === 'string' ? stripEmoji(title) : null
   const size = text && text.length > 14 ? 'text-[1.4rem]' : 'text-[1.7rem]'
@@ -12,7 +11,7 @@ export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack: ()
         <Icon name="back" label="Back" />
       </button>
       <h1 className={`display min-w-0 flex-1 truncate ${size}`}>
-        {text !== null ? <Typewriter key={text} text={text} speed={30} /> : title}
+        {text ?? title}
       </h1>
       {right}
     </header>

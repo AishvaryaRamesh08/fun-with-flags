@@ -191,7 +191,7 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
           </button>
           <div className="flex-1">
             <div className="flex items-baseline justify-between">
-              <h1 className="display text-[1.7rem]"><span className="text-accent">&gt; </span>Type It</h1>
+              <h1 className="display text-[1.7rem]">Type It</h1>
               <span className="display text-xl tabular-nums">
                 {solved.size}/{total}
               </span>
@@ -259,7 +259,7 @@ export function TypeGrid({ settings, navigate }: { settings: GameSettings; navig
               {isSolved || revealed ? (
                 <p
                   className={`flex h-11 items-center justify-center rounded-[10px] px-1 text-center font-extrabold leading-tight ${c.name.length > 24 ? 'text-[11px]' : 'text-sm'} ${
-                    isSolved ? 'pop-in bg-accent text-on-accent' : 'bg-wrong-dim text-wrong'
+                    isSolved ? 'pop-in bg-right-dim text-right-ink' : 'bg-wrong-dim text-wrong-ink'
                   }`}
                 >
                   <span className="line-clamp-2">{c.name}</span>
