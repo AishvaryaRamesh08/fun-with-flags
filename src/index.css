@@ -7,6 +7,9 @@
  * Themes (Settings): Tangerine (default), Sky, Bubblegum, Night. Default set in index.html and progress.ts.
  * Text ≥ 4.5:1 everywhere; white button labels on the accent are large bold text (≥ 3:1).
  */
+/* Short screens (small laptops, landscape tablets): tighter spacing so pages still fit */
+@custom-variant short (@media (max-height: 680px));
+
 @theme {
   --font-display: 'Nunito', ui-rounded, system-ui, sans-serif;
   --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
@@ -127,6 +130,12 @@ input {
   .mascot-svg {
     height: var(--mh-md);
     width: calc(var(--mh-md) * 0.8);
+  }
+}
+@media (min-width: 768px) and (max-height: 680px) {
+  .mascot-svg {
+    height: calc(var(--mh-md) * 0.7);
+    width: calc(var(--mh-md) * 0.56);
   }
 }
 
