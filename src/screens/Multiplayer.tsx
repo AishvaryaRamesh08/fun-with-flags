@@ -10,9 +10,8 @@ import { CONTINENTS } from '../data/types'
 import { countryByCode } from '../game/engine'
 import { ONLINE, pick } from '../game/persona'
 import { DIFFICULTY_INFO, type Difficulty } from '../game/types'
-import { createRoom, quickPlay, roomExists, saveName, savedName, useRoom } from '../multiplayer/client'
+import { createRoom, findMatch, roomExists, saveName, savedName, useRoom } from '../multiplayer/client'
 import {
-  ATTEMPT_CHOICES,
   CODE_ALPHABET,
   MAX_PLAYERS,
   PLAYER_COLORS,
@@ -36,6 +35,7 @@ export default function Multiplayer({ navigate, initialCode }: { navigate: Navig
   const [code, setCode] = useState<string | null>(null)
   const [joinCode, setJoinCode] = useState(initialCode ?? '')
   const [busy, setBusy] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [line] = useState(() => pick(ONLINE.entry))
 
@@ -78,7 +78,32 @@ export default function Multiplayer({ navigate, initialCode }: { navigate: Navig
       return c
     }).catch(() => {})
 
-  if (code) return <RoomScreen code={code} name={name.trim()} onLeave={leave} />
+  if (code)
+    return (
+      <RoomScreen
+        code={code}
+        name={name.trim()}
+        onLeave={leave}
+        onNewMatch={() => {
+          leave()
+          setSearching(true)
+        }}
+      />
+    )
+  if (searching)
+    return (
+      <Searching
+        onCancel={() => setSearching(false)}
+        onMatched={(c) => {
+          setSearching(false)
+          enter(c)
+        }}
+        onError={() => {
+          setSearching(false)
+          setError('Couldn’t reach the matchmaking server. Online play needs the Cloudflare version of the site.')
+        }}
+      />
+    )
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 pb-6">
@@ -104,8 +129,17 @@ export default function Multiplayer({ navigate, initialCode }: { navigate: Navig
         <button className="btn btn-primary" disabled={busy} onClick={() => run(createRoom)}>
           <Icon name="play" /> Create a room
         </button>
-        <button className="btn btn-ghost" disabled={busy} onClick={() => run(quickPlay)}>
-          <Icon name="zap" /> Quick play
+        <button
+          className="btn btn-ghost"
+          disabled={busy}
+          onClick={() => {
+            if (!name.trim()) return setError('Pick a name first. “Player” is taken by everyone.')
+            saveName(name.trim())
+            setError(null)
+            setSearching(true)
+          }}
+        >
+          <Icon name="users" /> Find a match
         </button>
       </div>
 
@@ -135,7 +169,7 @@ export default function Multiplayer({ navigate, initialCode }: { navigate: Navig
         </p>
       )}
       <p className="text-center text-xs text-muted">
-        Up to {MAX_PLAYERS} players. Everyone sees the same flag; type the country. Faster answers score more. No account needed.
+        <strong>Find a match</strong> pairs you 1v1 with the next player searching. <strong>Create a room</strong> to play with up to {MAX_PLAYERS} friends. Pick the country for each flag (or the flag for each country); faster answers score more. No account needed.
       </p>
     </main>
   )
@@ -151,7 +185,7 @@ function useCountdown(endsAt: number, offset: number) {
   return Math.max(0, (endsAt - (now + offset)) / 1000)
 }
 
-function RoomScreen({ code, name, onLeave }: { code: string; name: string; onLeave: () => void }) {
+function RoomScreen({ code, name, onLeave, onNewMatch }: { code: string; name: string; onLeave: () => void; onNewMatch: () => void }) {
   const { room, status, error, offset, send, onGuess } = useRoom(code, name)
   const me = room?.players.find((p) => p.id === room.you.id)
   const isHost = !!me?.host
@@ -181,7 +215,7 @@ function RoomScreen({ code, name, onLeave }: { code: string; name: string; onLea
       {(room.phase === 'countdown' || room.phase === 'round' || room.phase === 'reveal') && (
         <Round room={room} offset={offset} send={send} onGuess={onGuess} />
       )}
-      {room.phase === 'final' && <Final room={room} isHost={isHost} send={send} onLeave={onLeave} />}
+      {room.phase === 'final' && <Final room={room} isHost={isHost} send={send} onLeave={onLeave} onNewMatch={onNewMatch} />}
     </main>
   )
 }
@@ -228,7 +262,6 @@ function Lobby({ room, isHost, send }: { room: RoomView; isHost: boolean; send: 
         <Mascot mood={isHost ? 'smug' : 'eyeroll'} size={64} say={line} />
         <Choice isHost={isHost} label="Flags" options={ROUND_CHOICES} value={s.rounds} onPick={(rounds) => set({ rounds })} />
         <Choice isHost={isHost} label="Seconds per flag" options={SECONDS_CHOICES} value={s.seconds} onPick={(seconds) => set({ seconds })} format={(v) => `${v}s`} />
-        <Choice isHost={isHost} label="Tries per flag" options={ATTEMPT_CHOICES} value={s.attempts} onPick={(attempts) => set({ attempts })} />
         <Choice isHost={isHost} label="Difficulty" options={['easy', 'medium', 'hard'] as Difficulty[]} value={s.difficulty} onPick={(difficulty) => set({ difficulty })} format={(d) => DIFFICULTY_INFO[d].label} />
         <div>
           <p className="mb-1.5 text-sm font-extrabold text-muted">Continents</p>
@@ -249,7 +282,11 @@ function Lobby({ room, isHost, send }: { room: RoomView; isHost: boolean; send: 
             ))}
           </div>
         </div>
-        {isHost ? (
+        {room.auto ? (
+          <p className="rounded-[var(--radius-ui)] bg-raised p-3 text-center font-bold text-muted" role="status">
+            Matched! The game starts as soon as everyone’s connected.
+          </p>
+        ) : isHost ? (
           <button className="btn btn-primary w-full" onClick={() => send({ t: 'start' })}>
             <Icon name="play" /> Start the game
           </button>
@@ -315,7 +352,7 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
   const [moonpie, setMoonpie] = useState<{ line: string; mood: Mood; n: number }>({ line: pick(ONLINE.countdown), mood: 'thinking', n: 0 })
   const flag = room.flag ? countryByCode(room.flag) : null
   const me = room.players.find((p) => p.id === room.you.id)
-  const done = room.you.found || room.you.attemptsLeft <= 0
+  const answered = room.you.chosen !== null
 
   // Moonpie reacts to each of my answers as the server judges it
   useEffect(
@@ -326,8 +363,7 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
           setMoonpie((m) => ({ line: `+${g.points} points. ${pick(ONLINE.found)}`, mood: 'smug', n: m.n + 1 }))
         } else {
           feedback.wrong()
-          const line = g.attemptsLeft <= 0 ? pick(ONLINE.outOfTries) : g.close ? 'Close, but which one? Be more specific.' : pick(ONLINE.wrong)
-          setMoonpie((m) => ({ line, mood: 'facepalm', n: m.n + 1 }))
+          setMoonpie((m) => ({ line: pick(ONLINE.wrong), mood: 'facepalm', n: m.n + 1 }))
         }
       }),
     [onGuess],
@@ -358,22 +394,39 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
             </p>
           </div>
         ) : (
-          flag && (
+          flag &&
+          (room.kind === 'name' ? (
+            // "See the country, pick its flag"
+            <div className="card grid place-items-center gap-1 p-6 text-center md:p-10">
+              <p className="text-sm font-extrabold text-muted">Which flag belongs to</p>
+              <p className="display text-4xl text-accent md:text-5xl">{flag.name}</p>
+            </div>
+          ) : (
             <div className="mx-auto w-full max-w-[34rem]">
               <Flag country={flag} revealName={room.phase === 'reveal'} />
             </div>
-          )
+          ))
         )}
 
-        {room.phase === 'reveal' && flag ? (
-          <div className="card pop-in p-4 text-center">
-            <p className="text-sm font-extrabold text-muted">It was</p>
-            <p className="display text-3xl text-accent">{room.answer}</p>
-            <p className="mt-1 text-sm text-muted">{flag.hint}</p>
-          </div>
-        ) : (
-          // A fresh, focused box for every flag (remounts each round)
-          room.phase === 'round' && <AnswerBox key={room.round} done={done} found={room.you.found} attemptsLeft={room.you.attemptsLeft} onSubmit={(text) => send({ t: 'guess', text })} />
+        {room.options && flag && (room.phase === 'round' || room.phase === 'reveal') && (
+          <Options
+            key={room.round}
+            options={room.options}
+            asFlags={room.kind === 'name'}
+            answer={room.phase === 'reveal' ? flag.code : null}
+            chosen={room.you.chosen}
+            onPick={(code) => send({ t: 'answer', code })}
+          />
+        )}
+        {room.phase === 'round' && answered && (
+          <p className="text-center text-sm font-bold text-muted" role="status">
+            Locked in. Waiting for the others…
+          </p>
+        )}
+        {room.phase === 'reveal' && flag && (
+          <p className="pop-in text-center text-sm text-muted">
+            It was <span className="font-extrabold text-fg">{room.answer}</span>. {flag.hint}
+          </p>
         )}
         <Mascot mood={moonpie.mood} size={64} reactionKey={moonpie.n} say={moonpie.line} />
       </section>
@@ -398,50 +451,81 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
   )
 }
 
-function AnswerBox({ done, found, attemptsLeft, onSubmit }: { done: boolean; found: boolean; attemptsLeft: number; onSubmit: (text: string) => void }) {
-  const [text, setText] = useState('')
-  const submit = () => {
-    if (!text.trim() || done) return
-    onSubmit(text)
-    setText('')
-  }
+/** Four countries to pick from: one pick, it's final. Keys 1–4 work too. */
+function Options({ options, asFlags, answer, chosen, onPick }: { options: string[]; asFlags: boolean; answer: string | null; chosen: string | null; onPick: (code: string) => void }) {
+  const locked = chosen !== null || answer !== null
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const n = Number(e.key)
+      if (!locked && n >= 1 && n <= options.length) onPick(options[n - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [locked, options, onPick])
   return (
-    <>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-      >
-        <input
-          autoFocus
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={done}
-          placeholder={found ? 'Found it! Waiting for the others…' : done ? 'Out of tries' : 'Type the country'}
-          aria-label="Your answer"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          className="h-14 min-w-0 flex-1 rounded-[var(--radius-ui)] border-2 border-line bg-surface px-4 text-lg font-bold text-fg outline-none focus:border-accent disabled:bg-raised"
-        />
-        <button className="btn btn-primary shrink-0 px-5" disabled={done}>
-          Go
-        </button>
-      </form>
-      {!done && (
-        <p className="text-center text-sm font-bold text-muted">
-          {attemptsLeft} {attemptsLeft === 1 ? 'try' : 'tries'} left · partial names and small typos are fine
+    <div className="grid grid-cols-2 gap-3" role="group" aria-label="Which country?">
+      {options.map((code) => {
+        const c = countryByCode(code)!
+        // Before the reveal only your own pick is marked; after it, the right answer and your miss
+        const state =
+          answer === null
+            ? chosen === code
+              ? 'is-selected'
+              : chosen
+                ? 'is-dimmed'
+                : ''
+            : code === answer
+              ? 'is-right'
+              : code === chosen
+                ? 'is-wrong'
+                : 'is-dimmed'
+        return (
+          <button
+            key={code}
+            data-code={code}
+            disabled={locked}
+            onClick={() => onPick(code)}
+            aria-label={asFlags ? (answer ? `Flag of ${c.name}` : `Flag option ${options.indexOf(code) + 1}`) : undefined}
+            className={`tile flex items-center justify-center text-center text-lg leading-tight font-extrabold disabled:active:scale-100 ${asFlags ? 'p-2' : 'min-h-16 px-3 py-2'} ${state}`}
+          >
+            {asFlags ? <Flag country={c} revealName={answer !== null} variant="thumb" /> : c.name}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Waiting in the matchmaking queue until enough players are searching */
+function Searching({ onCancel, onMatched, onError }: { onCancel: () => void; onMatched: (code: string) => void; onError: () => void }) {
+  const [waiting, setWaiting] = useState(1)
+  const [line] = useState(() => pick(['Scanning the planet for someone to beat you. Shouldn’t take long.', 'Finding opponents. I hope they’re worse than you. Unlikely, but I hope.']))
+  const handlers = useMemo(() => ({ onMatched, onError }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => findMatch(setWaiting, handlers.onMatched, handlers.onError), [handlers])
+  return (
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 pb-6 text-center">
+      <Mascot mood="thinking" size={110} say={line} />
+      <div className="card flex w-full flex-col items-center gap-3 p-6" role="status" aria-live="polite">
+        <span className="searching-dots" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </span>
+        <p className="display text-2xl">Looking for an opponent…</p>
+        <p className="font-bold text-muted">
+          {waiting >= 2 ? 'Opponent found! Starting…' : 'A 1v1 duel: 10 flags, 10 seconds each. It starts the moment someone else is searching.'}
         </p>
-      )}
-    </>
+      </div>
+      <button className="btn btn-ghost" onClick={onCancel}>
+        Cancel
+      </button>
+    </main>
   )
 }
 
 // ------------------------------------------------------------ Final standings
 
-function Final({ room, isHost, send, onLeave }: { room: RoomView; isHost: boolean; send: Send; onLeave: () => void }) {
+function Final({ room, isHost, send, onLeave, onNewMatch }: { room: RoomView; isHost: boolean; send: Send; onLeave: () => void; onNewMatch: () => void }) {
   const ranked = useMemo(() => [...room.players].sort((a, b) => b.score - a.score), [room.players])
   const place = ranked.findIndex((p) => p.id === room.you.id)
   const [line] = useState(() => pick(place === 0 ? ONLINE.won : place <= 2 && ranked.length > 2 ? ONLINE.podium : ONLINE.lost))
@@ -487,6 +571,21 @@ function Final({ room, isHost, send, onLeave }: { room: RoomView; isHost: boolea
           </ul>
         </section>
       )}
+      {room.matched ? (
+        // A duel: find someone new, or ask for a rematch
+        <div className="grid grid-cols-2 gap-3">
+          <button className="btn btn-primary" onClick={onNewMatch}>
+            <Icon name="users" /> New opponent
+          </button>
+          {isHost ? (
+            <button className="btn btn-ghost" onClick={() => send({ t: 'start' })}>
+              <Icon name="restart" /> Rematch
+            </button>
+          ) : (
+            <p className="grid place-items-center rounded-[var(--radius-ui)] bg-raised p-3 text-center text-sm font-bold text-muted">Rematch? Your opponent decides.</p>
+          )}
+        </div>
+      ) : (
       <div className="grid grid-cols-2 gap-3">
         {isHost ? (
           <button className="btn btn-primary" onClick={() => send({ t: 'start' })}>
@@ -499,6 +598,7 @@ function Final({ room, isHost, send, onLeave }: { room: RoomView; isHost: boolea
           {isHost ? 'Change settings' : 'Leave'}
         </button>
       </div>
+      )}
     </div>
   )
 }

@@ -1,11 +1,11 @@
 import { DurableObject } from 'cloudflare:workers'
-import { CODE_ALPHABET, isRoomCode } from '../src/multiplayer/protocol'
+import { CODE_ALPHABET, isRoomCode, type MatchMessage } from '../src/multiplayer/protocol'
 import { Room } from './room'
 
 /**
  * Fun with Flags on Cloudflare: serves the website (static assets) and the multiplayer API.
  *   POST /api/rooms            create a private room → { code }
- *   POST /api/quick            join an open public room, or start one → { code }
+ *   GET  /api/match            WebSocket into the 1v1 queue → { t: 'matched', code } as soon as you're paired
  *   GET  /api/rooms/:code      does it exist, how many are in it
  *   GET  /api/rooms/:code/ws   WebSocket into the room
  * Everything else is the static site (single-page app).
@@ -29,36 +29,71 @@ const cors = {
 }
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: cors })
 
-async function createRoom(env: Env, isPublic: boolean) {
+async function createRoom(env: Env, isPublic: boolean, expected?: number) {
   for (let i = 0; i < 8; i++) {
     const code = randomCode()
     const res = await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room/init', {
       method: 'POST',
-      body: JSON.stringify({ code, isPublic }),
+      body: JSON.stringify({ code, isPublic, expected }),
     })
     if (res.ok) return code
   }
   throw new Error('Could not create a room')
 }
 
-/** Keeps one open public room so "Quick play" puts strangers together */
+/**
+ * Matchmaking for 1v1 duels: players wait in a queue (a WebSocket each). The moment two are waiting
+ * they're sent to a new room together, which starts by itself once both have connected.
+ */
 export class Matchmaker extends DurableObject<Env> {
-  async fetch(): Promise<Response> {
-    const env = this.env
-    let code = await this.ctx.storage.get<string>('code')
-    if (code) {
-      const info = (await (await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room/info')).json()) as {
-        exists: boolean
-        phase: string
-        players: number
+  async fetch(request: Request): Promise<Response> {
+    if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 })
+    const pair = new WebSocketPair()
+    this.ctx.acceptWebSocket(pair[1])
+    await this.pairUp()
+    return new Response(null, { status: 101, webSocket: pair[0] })
+  }
+
+  async webSocketClose(ws: WebSocket) {
+    try {
+      ws.close()
+    } catch {
+      /* already closed */
+    }
+    await this.pairUp()
+  }
+  async webSocketError() {
+    await this.pairUp()
+  }
+  // Waiting players only listen; pings keep the connection alive
+  async webSocketMessage() {}
+
+  /** Pair waiting players two by two, oldest first */
+  private async pairUp() {
+    const open = () => this.ctx.getWebSockets().filter((ws) => ws.readyState === 1) // open
+    let waiting = open()
+    while (waiting.length >= 2) {
+      const duo = waiting.slice(0, 2)
+      const code = await createRoom(this.env, true, 2)
+      const msg = JSON.stringify({ t: 'matched', code } satisfies MatchMessage)
+      for (const ws of duo) {
+        try {
+          ws.send(msg)
+          ws.close(1000, 'Matched')
+        } catch {
+          /* the player left at that very moment */
+        }
       }
-      if (!info.exists || info.phase !== 'lobby' || info.players >= 8) code = undefined
+      waiting = open().filter((ws) => !duo.includes(ws))
     }
-    if (!code) {
-      code = await createRoom(env, true)
-      await this.ctx.storage.put('code', code)
+    const msg = JSON.stringify({ t: 'queue', waiting: waiting.length } satisfies MatchMessage)
+    for (const ws of waiting) {
+      try {
+        ws.send(msg)
+      } catch {
+        /* closing */
+      }
     }
-    return Response.json({ code })
   }
 }
 
@@ -70,10 +105,8 @@ export default {
 
     try {
       if (url.pathname === '/api/rooms' && request.method === 'POST') return json({ code: await createRoom(env, false) })
-      if (url.pathname === '/api/quick' && request.method === 'POST') {
-        const res = await env.MATCHMAKER.get(env.MATCHMAKER.idFromName('world')).fetch('https://matchmaker/')
-        return json(await res.json())
-      }
+      // Find a match: a WebSocket into the matchmaking queue
+      if (url.pathname === '/api/match') return env.MATCHMAKER.get(env.MATCHMAKER.idFromName('world')).fetch(request)
       const m = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{4})(\/ws)?$/)
       if (m && isRoomCode(m[1])) {
         const room = env.ROOMS.get(env.ROOMS.idFromName(m[1]))

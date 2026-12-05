@@ -1,7 +1,8 @@
 /**
  * Messages between the game and the multiplayer server (worker/room.ts). Shared by both sides.
  *
- * Flow: lobby → round (everyone sees the same flag and types the country; faster = more points)
+ * Flow: lobby → round (everyone gets the same question, multiple choice; faster = more points)
+ *   Each question is either "see the flag, pick the country" or "see the country, pick the flag".
  *       → reveal (the answer and everyone's points) → next round … → final standings → back to the lobby.
  */
 import type { Continent } from '../data/types'
@@ -10,7 +11,6 @@ import type { Difficulty } from '../game/types'
 export const MAX_PLAYERS = 8
 export const ROUND_CHOICES = [5, 10, 15, 20] as const
 export const SECONDS_CHOICES = [10, 15, 20, 30] as const
-export const ATTEMPT_CHOICES = [1, 3, 5] as const
 /** Pause on the answer between rounds */
 export const REVEAL_MS = 4500
 /** Countdown before the first flag */
@@ -19,12 +19,17 @@ export const COUNTDOWN_MS = 3000
 export interface RoomSettings {
   rounds: number
   seconds: number
-  attempts: number
   difficulty: Difficulty
   /** Empty = the whole world */
   continents: Continent[]
 }
-export const DEFAULT_SETTINGS: RoomSettings = { rounds: 10, seconds: 20, attempts: 3, difficulty: 'medium', continents: [] }
+export const DEFAULT_SETTINGS: RoomSettings = { rounds: 10, seconds: 15, difficulty: 'medium', continents: [] }
+
+/** Matched games are 1v1 duels with a fixed format: 10 questions, 10 seconds each */
+export const MATCH_SETTINGS: RoomSettings = { rounds: 10, seconds: 10, difficulty: 'medium', continents: [] }
+
+/** 'flag' = see the flag, pick the country's name; 'name' = see the name, pick its flag */
+export type QuestionKind = 'flag' | 'name'
 
 export type Phase = 'lobby' | 'countdown' | 'round' | 'reveal' | 'final'
 
@@ -36,7 +41,7 @@ export interface PlayerView {
   score: number
   connected: boolean
   host: boolean
-  /** This round: found it already (no hint about what they typed) */
+  /** This round: has answered (no hint about which option) */
   done: boolean
   /** This round: points just earned (shown on reveal) */
   lastPoints: number
@@ -54,14 +59,22 @@ export interface RoomView {
   totalRounds: number
   /** The flag on show (country code); during reveal also the answer */
   flag: string | null
+  /** The four country codes to choose from (round and reveal) */
+  options: string[] | null
+  /** How this question is asked */
+  kind: QuestionKind | null
   /** Server time when this phase ends (round, reveal, countdown) */
   endsAt: number
   /** Server time when this view was sent (to line clocks up) */
   serverNow: number
   /** During reveal and final: the country's name */
   answer: string | null
-  /** For the receiving player only */
-  you: { id: string; attemptsLeft: number; found: boolean }
+  /** For the receiving player only: what you picked this round and whether it was right */
+  you: { id: string; chosen: string | null; found: boolean }
+  /** Matched games start by themselves (no host start button) */
+  auto: boolean
+  /** A 1v1 duel from Find a match (rather than a room made with a code) */
+  matched: boolean
   /** Flags missed by you this game (shown at the end) */
   missed: string[]
 }
@@ -70,15 +83,18 @@ export type ClientMessage =
   | { t: 'join'; id: string; name: string }
   | { t: 'settings'; settings: Partial<RoomSettings> }
   | { t: 'start' }
-  | { t: 'guess'; text: string }
+  | { t: 'answer'; code: string }
   | { t: 'lobby' }
   | { t: 'ping' }
 
 export type ServerMessage =
   | { t: 'state'; room: RoomView }
-  | { t: 'guess'; ok: boolean; close: boolean; attemptsLeft: number; points: number }
+  | { t: 'result'; ok: boolean; chosen: string; points: number }
   | { t: 'error'; message: string }
   | { t: 'pong' }
+
+/** Messages on the matchmaking socket (/api/match) */
+export type MatchMessage = { t: 'queue'; waiting: number } | { t: 'matched'; code: string }
 
 export const PLAYER_COLORS = ['#ee6a12', '#1c8fdc', '#e24b8b', '#23a047', '#8b5cf6', '#e0a100', '#0e9f9a', '#b8480a']
 

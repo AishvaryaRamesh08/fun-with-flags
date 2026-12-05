@@ -1,11 +1,10 @@
 import { DurableObject } from 'cloudflare:workers'
-import { countryByCode, questionPool } from '../src/game/engine'
-import { couldBeAnotherCountry, matchCountry } from '../src/game/match'
+import { countryByCode, distractors, questionPool } from '../src/game/engine'
 import { shuffle } from '../src/game/random'
 import {
-  ATTEMPT_CHOICES,
   COUNTDOWN_MS,
   DEFAULT_SETTINGS,
+  MATCH_SETTINGS,
   MAX_PLAYERS,
   REVEAL_MS,
   ROUND_CHOICES,
@@ -14,6 +13,7 @@ import {
   pointsFor,
   type ClientMessage,
   type Phase,
+  type QuestionKind,
   type RoomSettings,
   type RoomView,
   type ServerMessage,
@@ -32,8 +32,8 @@ interface Player {
   color: number
   score: number
   correct: number
-  /** This round */
-  attemptsUsed: number
+  /** This round: the option picked (null = not yet) and whether it was right */
+  chosen: string | null
   found: boolean
   lastPoints: number
   missed: string[]
@@ -49,7 +49,12 @@ interface State {
   players: Player[]
   hostId: string | null
   flags: string[]
+  /** Four shuffled country codes per round */
+  options: string[][]
+  kinds: QuestionKind[]
   round: number
+  /** Matched games start by themselves once everyone has arrived (or after a short wait) */
+  auto: { expected: number; startBy: number } | null
   endsAt: number
   roundStartedAt: number
   lastActive: number
@@ -66,7 +71,10 @@ const fresh = (code: string): State => ({
   players: [],
   hostId: null,
   flags: [],
+  options: [],
+  kinds: [],
   round: -1,
+  auto: null,
   endsAt: 0,
   roundStartedAt: 0,
   lastActive: Date.now(),
@@ -93,10 +101,15 @@ export class Room extends DurableObject<object> {
     const url = new URL(request.url)
     if (url.pathname.endsWith('/init') && request.method === 'POST') {
       if (this.state.created) return Response.json({ ok: false }, { status: 409 })
-      const { code, isPublic } = (await request.json()) as { code: string; isPublic?: boolean }
+      const { code, isPublic, expected } = (await request.json()) as { code: string; isPublic?: boolean; expected?: number }
       this.state = { ...fresh(code), created: true, isPublic: !!isPublic }
+      if (expected) {
+        // A matched game: fixed settings, starts when everyone has connected (or after 10 s with at least two)
+        this.state.settings = MATCH_SETTINGS
+        this.state.auto = { expected, startBy: Date.now() + 10_000 }
+      }
       await this.save()
-      await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS)
+      await this.ctx.storage.setAlarm(this.state.auto ? this.state.auto.startBy : Date.now() + IDLE_CLEANUP_MS)
       return Response.json({ ok: true })
     }
     if (url.pathname.endsWith('/info')) {
@@ -134,7 +147,7 @@ export class Room extends DurableObject<object> {
       case 'join':
         return this.join(ws, msg.id, msg.name)
       case 'settings':
-        if (!player || player.id !== this.state.hostId || this.state.phase !== 'lobby') return
+        if (!player || player.id !== this.state.hostId || this.state.phase !== 'lobby' || this.state.auto) return
         this.state.settings = sanitizeSettings({ ...this.state.settings, ...msg.settings })
         await this.save()
         return this.broadcast()
@@ -147,13 +160,17 @@ export class Room extends DurableObject<object> {
         this.state.round = -1
         await this.save()
         return this.broadcast()
-      case 'guess':
-        if (player) return this.guess(ws, player, String(msg.text ?? '').slice(0, 60))
+      case 'answer':
+        if (player) return this.answer(ws, player, String(msg.code ?? '').slice(0, 2))
     }
   }
 
   async webSocketClose(ws: WebSocket) {
-    ws.close()
+    try {
+      ws.close()
+    } catch {
+      /* already closed */
+    }
     await this.afterLeave()
   }
   async webSocketError() {
@@ -188,7 +205,7 @@ export class Room extends DurableObject<object> {
         color: [0, 1, 2, 3, 4, 5, 6, 7].find((c) => !used.has(c)) ?? 0,
         score: 0,
         correct: 0,
-        attemptsUsed: 0,
+        chosen: null,
         found: false,
         lastPoints: 0,
         missed: [],
@@ -205,6 +222,9 @@ export class Room extends DurableObject<object> {
     ws.serializeAttachment({ id })
     if (!this.state.hostId || !this.connectedIds().has(this.state.hostId)) this.state.hostId = id
     await this.save()
+    // A matched game starts as soon as everyone it was made for has arrived
+    const auto = this.state.auto
+    if (auto && this.state.phase === 'lobby' && this.connectedIds().size >= auto.expected) return this.startGame()
     this.broadcast()
   }
 
@@ -213,13 +233,17 @@ export class Room extends DurableObject<object> {
   private async startGame() {
     const { settings } = this.state
     const pool = questionPool({ continents: settings.continents, difficulty: settings.difficulty })
-    this.state.flags = shuffle(pool)
-      .slice(0, settings.rounds)
-      .map((c) => c.code)
+    const picked = shuffle(pool).slice(0, settings.rounds)
+    this.state.flags = picked.map((c) => c.code)
+    // Three wrong options per flag, harder to tell apart on higher difficulties (same rules as the solo quiz)
+    this.state.options = picked.map((c) => shuffle([c, ...distractors(c, settings.difficulty)]).map((o) => o.code))
+    // Half the questions show a flag (pick the name), half show a name (pick the flag)
+    this.state.kinds = picked.map(() => (Math.random() < 0.5 ? 'flag' : 'name'))
     this.state.round = -1
+    this.state.auto = null // after the first game a matched room works like any other
     this.state.phase = 'countdown'
     this.state.endsAt = Date.now() + COUNTDOWN_MS
-    for (const p of this.state.players) Object.assign(p, { score: 0, correct: 0, missed: [], lastPoints: 0, found: false, attemptsUsed: 0 })
+    for (const p of this.state.players) Object.assign(p, { score: 0, correct: 0, missed: [], lastPoints: 0, found: false, chosen: null })
     await this.save()
     await this.ctx.storage.setAlarm(this.state.endsAt)
     this.broadcast()
@@ -231,7 +255,7 @@ export class Room extends DurableObject<object> {
     s.phase = 'round'
     s.roundStartedAt = Date.now()
     s.endsAt = s.roundStartedAt + s.settings.seconds * 1000
-    for (const p of s.players) Object.assign(p, { found: false, attemptsUsed: 0, lastPoints: 0 })
+    for (const p of s.players) Object.assign(p, { found: false, chosen: null, lastPoints: 0 })
     await this.save()
     await this.ctx.storage.setAlarm(s.endsAt)
     this.broadcast()
@@ -251,16 +275,15 @@ export class Room extends DurableObject<object> {
   private everyoneDone() {
     const connected = this.connectedIds()
     const active = this.state.players.filter((p) => connected.has(p.id))
-    return active.length > 0 && active.every((p) => p.found || p.attemptsUsed >= this.state.settings.attempts)
+    return active.length > 0 && active.every((p) => p.chosen !== null)
   }
 
-  private async guess(ws: WebSocket, player: Player, text: string) {
+  /** One pick per flag: right or wrong, it's final */
+  private async answer(ws: WebSocket, player: Player, code: string) {
     const s = this.state
-    if (s.phase !== 'round' || player.found || player.attemptsUsed >= s.settings.attempts || !text.trim()) return
-    const country = countryByCode(s.flags[s.round])!
-    const result = matchCountry(text, country)
-    const ok = result === 'exact' || result === 'close' || (result === 'part' && !couldBeAnotherCountry(text, country))
-    player.attemptsUsed++
+    if (s.phase !== 'round' || player.chosen !== null || !s.options[s.round]?.includes(code)) return
+    const ok = code === s.flags[s.round]
+    player.chosen = code
     let points = 0
     if (ok) {
       points = pointsFor(s.endsAt - Date.now(), s.settings.seconds * 1000)
@@ -269,7 +292,7 @@ export class Room extends DurableObject<object> {
       player.correct++
       player.lastPoints = points
     }
-    this.send(ws, { t: 'guess', ok, close: result === 'part', attemptsLeft: s.settings.attempts - player.attemptsUsed, points })
+    this.send(ws, { t: 'result', ok, chosen: code, points })
     if (this.everyoneDone()) await this.endRound()
     else {
       await this.save()
@@ -277,9 +300,28 @@ export class Room extends DurableObject<object> {
     }
   }
 
+  /**
+   * Timers (countdown, round end, reveal end, cleanup). The runtime retries an alarm whose run was
+   * superseded by a newer one; every step below re-checks the phase and time, so a retry is harmless.
+   */
   async alarm() {
+    try {
+      await this.tick()
+    } catch (e) {
+      console.warn('room alarm retried', String(e))
+    }
+  }
+
+  private async tick() {
     const s = this.state
     const now = Date.now()
+    // A matched game whose players haven't all arrived: start with whoever is here (two or more)
+    if (s.phase === 'lobby' && s.auto && now >= s.auto.startBy - 50) {
+      if (this.connectedIds().size >= 2) return this.startGame()
+      s.auto = null // not enough players turned up: it becomes an ordinary room
+      await this.save()
+      this.broadcast()
+    }
     if (s.phase === 'countdown' && now >= s.endsAt - 50) return this.startRound(0)
     if (s.phase === 'round' && now >= s.endsAt - 50) return this.endRound()
     if (s.phase === 'reveal' && now >= s.endsAt - 50) {
@@ -296,7 +338,11 @@ export class Room extends DurableObject<object> {
     }
     // Otherwise keep a cleanup check scheduled
     if (s.phase === 'lobby' || s.phase === 'final') await this.ctx.storage.setAlarm(now + IDLE_CLEANUP_MS)
-    else await this.ctx.storage.setAlarm(Math.max(s.endsAt, now + 50))
+    else {
+      // A retried timer that finds the game already moved on: make sure everyone has the current state
+      this.broadcast()
+      await this.ctx.storage.setAlarm(Math.max(s.endsAt, now + 50))
+    }
   }
 
   // ------------------------------------------------------------ Sending
@@ -338,17 +384,21 @@ export class Room extends DurableObject<object> {
           score: p.score,
           connected: connected.has(p.id),
           host: p.id === s.hostId,
-          done: p.found || p.attemptsUsed >= s.settings.attempts,
+          done: p.chosen !== null,
           lastPoints: revealing || s.phase === 'final' ? p.lastPoints : p.id === forId ? p.lastPoints : 0,
           correct: p.correct,
         })),
       round: s.round,
       totalRounds: s.flags.length || s.settings.rounds,
       flag: code,
+      options: showFlag ? (s.options[s.round] ?? null) : null,
+      kind: showFlag ? (s.kinds[s.round] ?? 'flag') : null,
       endsAt: s.endsAt,
       serverNow: Date.now(),
       answer: revealing && code ? (countryByCode(code)?.name ?? null) : null,
-      you: { id: forId, attemptsLeft: me ? s.settings.attempts - me.attemptsUsed : 0, found: me?.found ?? false },
+      you: { id: forId, chosen: me?.chosen ?? null, found: me?.found ?? false },
+      auto: !!s.auto,
+      matched: s.isPublic,
       missed: s.phase === 'final' ? (me?.missed ?? []) : [],
     }
   }
@@ -366,7 +416,6 @@ function sanitizeSettings(s: RoomSettings): RoomSettings {
   return {
     rounds: pickFrom(ROUND_CHOICES, s.rounds, DEFAULT_SETTINGS.rounds as (typeof ROUND_CHOICES)[number]),
     seconds: pickFrom(SECONDS_CHOICES, s.seconds, DEFAULT_SETTINGS.seconds as (typeof SECONDS_CHOICES)[number]),
-    attempts: pickFrom(ATTEMPT_CHOICES, s.attempts, DEFAULT_SETTINGS.attempts as (typeof ATTEMPT_CHOICES)[number]),
     difficulty: (['easy', 'medium', 'hard'] as const).includes(s.difficulty) ? s.difficulty : DEFAULT_SETTINGS.difficulty,
     continents: Array.isArray(s.continents) ? s.continents.filter((c) => CONTINENTS.includes(c)).slice(0, 6) : [],
   }

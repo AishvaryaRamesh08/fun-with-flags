@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ClientMessage, RoomView, ServerMessage } from './protocol'
+import type { ClientMessage, MatchMessage, RoomView, ServerMessage } from './protocol'
 
 /**
  * Talking to the multiplayer server (worker/). On Cloudflare the site and the server share an origin;
@@ -15,7 +15,35 @@ async function post(path: string) {
   return data.code
 }
 export const createRoom = () => post('/api/rooms')
-export const quickPlay = () => post('/api/quick')
+
+/**
+ * Find a match: wait in the queue until the server pairs you with other players.
+ * Calls onQueue with how many are searching, then onMatched with the room code. Returns a cancel function.
+ */
+export function findMatch(onQueue: (waiting: number) => void, onMatched: (code: string) => void, onError: () => void) {
+  const base = API || location.origin
+  const socket = new WebSocket(`${base.replace(/^http/, 'ws')}/api/match`)
+  let done = false
+  const ping = setInterval(() => socket.readyState === WebSocket.OPEN && socket.send('{"t":"ping"}'), 25_000)
+  socket.onmessage = (e) => {
+    const msg = JSON.parse(String(e.data)) as MatchMessage
+    if (msg.t === 'queue') onQueue(msg.waiting)
+    if (msg.t === 'matched') {
+      done = true
+      onMatched(msg.code)
+    }
+  }
+  socket.onerror = () => !done && onError()
+  socket.onclose = () => {
+    clearInterval(ping)
+    if (!done) onError()
+  }
+  return () => {
+    done = true
+    clearInterval(ping)
+    socket.close()
+  }
+}
 export async function roomExists(code: string) {
   try {
     const res = await fetch(`${API}/api/rooms/${code}`)
@@ -43,8 +71,8 @@ export const saveName = (name: string) => localStorage.setItem(NAME_KEY, name)
 export type Status = 'connecting' | 'open' | 'reconnecting' | 'closed'
 export interface GuessResult {
   ok: boolean
-  close: boolean
-  attemptsLeft: number
+  /** The option you picked */
+  chosen: string
   points: number
   /** Changes with every result, so the screen can react to repeats */
   n: number
@@ -83,7 +111,7 @@ export function useRoom(code: string, name: string) {
           setRoom(msg.room)
           setOffset(msg.room.serverNow - Date.now())
           setError(null)
-        } else if (msg.t === 'guess') {
+        } else if (msg.t === 'result') {
           setGuess((g) => {
             const next = { ...msg, n: (g?.n ?? 0) + 1 }
             guessListeners.current.forEach((fn) => fn(next))
