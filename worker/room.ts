@@ -1,8 +1,11 @@
 import { DurableObject } from 'cloudflare:workers'
-import { countryByCode, distractors, questionPool } from '../src/game/engine'
+import { ALL_COUNTRIES, countryByCode, distractors, questionPool } from '../src/game/engine'
 import { shuffle } from '../src/game/random'
 import {
   COUNTDOWN_MS,
+  DUEL_FLASH_MS,
+  DUEL_MAX,
+  DUEL_SECONDS,
   DEFAULT_SETTINGS,
   MATCH_SETTINGS,
   MAX_PLAYERS,
@@ -12,6 +15,7 @@ import {
   cleanName,
   pointsFor,
   type ClientMessage,
+  type DuelOutcome,
   type Phase,
   type QuestionKind,
   type RoomSettings,
@@ -55,6 +59,11 @@ interface State {
   round: number
   /** Matched games start by themselves once everyone has arrived (or after a short wait) */
   auto: { expected: number; startBy: number } | null
+  /** A 1v1 sudden-death duel (from Find a match) */
+  duel: boolean
+  duelOutcome: DuelOutcome | null
+  /** Picks on the deciding question, shown at the end */
+  duelPicks: Record<string, string | null> | null
   endsAt: number
   roundStartedAt: number
   lastActive: number
@@ -75,6 +84,9 @@ const fresh = (code: string): State => ({
   kinds: [],
   round: -1,
   auto: null,
+  duel: false,
+  duelOutcome: null,
+  duelPicks: null,
   endsAt: 0,
   roundStartedAt: 0,
   lastActive: Date.now(),
@@ -107,6 +119,7 @@ export class Room extends DurableObject<object> {
         // A matched game: fixed settings, starts when everyone has connected (or after 10 s with at least two)
         this.state.settings = MATCH_SETTINGS
         this.state.auto = { expected, startBy: Date.now() + 10_000 }
+        this.state.duel = expected === 2
       }
       await this.save()
       await this.ctx.storage.setAlarm(this.state.auto ? this.state.auto.startBy : Date.now() + IDLE_CLEANUP_MS)
@@ -184,8 +197,13 @@ export class Room extends DurableObject<object> {
       const next = this.state.players.filter((p) => connected.has(p.id)).sort((a, b) => a.joinedAt - b.joinedAt)[0]
       this.state.hostId = next?.id ?? this.state.hostId
     }
+    const s = this.state
+    const playing = s.phase === 'countdown' || s.phase === 'round' || s.phase === 'reveal'
     if (connected.size === 0) await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS)
-    else if (this.state.phase === 'round' && this.everyoneDone()) await this.endRound()
+    else if (s.duel && playing && connected.size === 1) {
+      // Your opponent left mid-duel: you win
+      return this.finishDuel({ kind: 'win', winnerId: [...connected][0], reason: 'left' }, null)
+    } else if (s.phase === 'round' && this.everyoneDone()) await this.endRound()
     await this.save()
     this.broadcast()
   }
@@ -233,7 +251,11 @@ export class Room extends DurableObject<object> {
   private async startGame() {
     const { settings } = this.state
     const pool = questionPool({ continents: settings.continents, difficulty: settings.difficulty })
-    const picked = shuffle(pool).slice(0, settings.rounds)
+    // Duels get harder as you go: well-known flags first, then medium, then anything
+    const picked = this.state.duel ? duelSequence() : shuffle(pool).slice(0, settings.rounds)
+    if (this.state.duel) this.state.settings = { ...settings, seconds: DUEL_SECONDS }
+    this.state.duelOutcome = null
+    this.state.duelPicks = null
     this.state.flags = picked.map((c) => c.code)
     // Three wrong options per flag, harder to tell apart on higher difficulties (same rules as the solo quiz)
     this.state.options = picked.map((c) => shuffle([c, ...distractors(c, settings.difficulty)]).map((o) => o.code))
@@ -265,10 +287,43 @@ export class Room extends DurableObject<object> {
     const s = this.state
     const code = s.flags[s.round]
     for (const p of s.players) if (!p.found && this.connectedIds().has(p.id)) p.missed.push(code)
+    if (s.duel) return this.judgeDuel()
     s.phase = 'reveal'
     s.endsAt = Date.now() + REVEAL_MS
     await this.save()
     await this.ctx.storage.setAlarm(s.endsAt)
+    this.broadcast()
+  }
+
+/** Sudden death: decide the duel after both have answered (or the clock ran out) */
+  private async judgeDuel() {
+    const s = this.state
+    const connected = this.connectedIds()
+    const duo = s.players.filter((p) => connected.has(p.id))
+    const picks = Object.fromEntries(duo.map((p) => [p.id, p.chosen]))
+    const right = duo.filter((p) => p.found)
+    if (duo.length === 2 && right.length === 2) {
+      for (const p of duo) p.score = s.round + 1 // the streak
+      if (s.round + 1 >= s.flags.length) return this.finishDuel({ kind: 'draw' }, picks)
+      // Both right: a quick look at the answer, then straight on
+      s.phase = 'reveal'
+      s.endsAt = Date.now() + DUEL_FLASH_MS
+      await this.save()
+      await this.ctx.storage.setAlarm(s.endsAt)
+      return this.broadcast()
+    }
+    if (right.length === 1) return this.finishDuel({ kind: 'win', winnerId: right[0].id, reason: 'answer' }, picks)
+    const anyAnswer = duo.some((p) => p.chosen !== null)
+    return this.finishDuel(anyAnswer ? { kind: 'bothLost' } : { kind: 'tie' }, picks)
+  }
+
+  private async finishDuel(outcome: DuelOutcome, picks: Record<string, string | null> | null) {
+    const s = this.state
+    s.duelOutcome = outcome
+    s.duelPicks = picks
+    s.phase = 'final'
+    await this.save()
+    await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS)
     this.broadcast()
   }
 
@@ -286,13 +341,15 @@ export class Room extends DurableObject<object> {
     player.chosen = code
     let points = 0
     if (ok) {
-      points = pointsFor(s.endsAt - Date.now(), s.settings.seconds * 1000)
       player.found = true
+      // Rooms score by speed; in a duel the score is the streak, counted when both are right
+      points = s.duel ? 0 : pointsFor(s.endsAt - Date.now(), s.settings.seconds * 1000)
       player.score += points
       player.correct++
       player.lastPoints = points
     }
-    this.send(ws, { t: 'result', ok, chosen: code, points })
+    // In a duel your result stays hidden until your opponent has answered too
+    if (!s.duel) this.send(ws, { t: 'result', ok, chosen: code, points })
     if (this.everyoneDone()) await this.endRound()
     else {
       await this.save()
@@ -399,6 +456,15 @@ export class Room extends DurableObject<object> {
       you: { id: forId, chosen: me?.chosen ?? null, found: me?.found ?? false },
       auto: !!s.auto,
       matched: s.isPublic,
+      duel: s.duel
+        ? {
+            // In a duel a player's score is the streak: questions both got right
+            streak: Math.max(0, ...s.players.map((p) => p.score)),
+            outcome: s.duelOutcome,
+            picks: s.phase === 'final' ? s.duelPicks : null,
+            decider: s.phase === 'final' && s.duelPicks && s.round >= 0 ? s.flags[s.round] : null,
+          }
+        : null,
       missed: s.phase === 'final' ? (me?.missed ?? []) : [],
     }
   }
@@ -421,3 +487,12 @@ function sanitizeSettings(s: RoomSettings): RoomSettings {
   }
 }
 
+/** A duel's questions: 5 well-known flags, then 10 medium, then anything (30 at most, no repeats) */
+function duelSequence() {
+  const used = new Set<string>()
+  const take = (tierMax: number, n: number) =>
+    shuffle(ALL_COUNTRIES.filter((c) => c.tier <= tierMax && !used.has(c.code)))
+      .slice(0, n)
+      .map((c) => (used.add(c.code), c))
+  return [...take(1, 5), ...take(2, 10), ...take(3, DUEL_MAX - 15)]
+}

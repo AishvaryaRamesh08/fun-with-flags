@@ -28,6 +28,29 @@ export const DEFAULT_SETTINGS: RoomSettings = { rounds: 10, seconds: 15, difficu
 /** Matched games are 1v1 duels with a fixed format: 10 questions, 10 seconds each */
 export const MATCH_SETTINGS: RoomSettings = { rounds: 10, seconds: 10, difficulty: 'medium', continents: [] }
 
+/**
+ * Duels (Find a match) are sudden death: both right → next question at once; one right → they win;
+ * both wrong → both lose; neither answers → a tie. Questions get harder as the streak grows.
+ */
+export const DUEL_SECONDS = 10
+export const DUEL_MAX = 30
+/** How long both players see the answer before the next question */
+export const DUEL_FLASH_MS = 900
+export type DuelOutcome =
+  | { kind: 'win'; winnerId: string; reason: 'answer' | 'left' }
+  | { kind: 'tie' }
+  | { kind: 'bothLost' }
+  | { kind: 'draw' }
+export interface DuelView {
+  /** Questions both players have got right so far */
+  streak: number
+  outcome: DuelOutcome | null
+  /** At the end: what each player picked on the deciding question (null = no answer) */
+  picks: Record<string, string | null> | null
+  /** At the end: the question that decided it (country code) */
+  decider: string | null
+}
+
 /** 'flag' = see the flag, pick the country's name; 'name' = see the name, pick its flag */
 export type QuestionKind = 'flag' | 'name'
 
@@ -75,6 +98,8 @@ export interface RoomView {
   auto: boolean
   /** A 1v1 duel from Find a match (rather than a room made with a code) */
   matched: boolean
+  /** Sudden-death state for duels; null in rooms */
+  duel: DuelView | null
   /** Flags missed by you this game (shown at the end) */
   missed: string[]
 }

@@ -70,25 +70,63 @@ test('room with a code: join, host settings, play every question, podium', async
   expect(errors, errors.join('\n')).toEqual([])
 })
 
-test('find a match: two players searching are paired 1v1 and the duel starts by itself', async ({ browser }) => {
-  test.setTimeout(90_000)
-  const errors: string[] = []
+/** Both players search; returns once the first duel question is on screen for both */
+async function duel(browser: Browser, errors: string[]) {
   const ana = await open(browser, 'Ana', errors)
   await ana.getByRole('button', { name: 'Find a match' }).click()
   await expect(ana.getByText('Looking for an opponent…')).toBeVisible()
   const ben = await open(browser, 'Ben', errors)
   await ben.getByRole('button', { name: 'Find a match' }).click()
-  // Same room, no start button: the first question appears on its own, with a 10-second clock
   await expect(options(ana).first()).toBeEnabled({ timeout: 15_000 })
   await expect(options(ben).first()).toBeEnabled()
+  return { ana, ben }
+}
+const pickRight = async (page: Page) => page.locator(`[data-code="${await rightCode(page)}"]`).click()
+const pickWrong = async (page: Page) => page.locator(`[data-code]:not([data-code="${await rightCode(page)}"])`).first().click()
+
+test('duel: paired 1v1 at once; both right moves straight on; one wrong decides it', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const errors: string[] = []
+  const { ana, ben } = await duel(browser, errors)
+  // You vs opponent, a 10-second clock, same question for both
+  await expect(ana.getByLabel('Duel')).toContainText('Ana')
+  await expect(ana.getByLabel('Duel')).toContainText('Ben')
   await expect(ana.getByRole('timer')).toHaveAccessibleName(/^(9|10) seconds left$/)
-  expect(await ana.getByRole('heading', { name: /^Room / }).textContent()).toBe(await ben.getByRole('heading', { name: /^Room / }).textContent())
-  await playQuestion(ana, ben)
-  // A third player searching now waits for their own opponent instead of joining this duel
+  expect(await rightCode(ana)).toBe(await rightCode(ben))
+  // Ana answers first and waits for Ben
+  await pickRight(ana)
+  await expect(ana.getByText('Locked in. Waiting for your opponent…')).toBeVisible()
+  await expect(ben.getByLabel('Duel')).toContainText('Locked in')
+  await pickRight(ben)
+  // Both right: the next question follows almost at once (no long pause), streak 1
+  await expect(ana.getByLabel('Duel')).toContainText('Streak 1', { timeout: 2000 })
+  await expect(options(ana).first()).toBeEnabled({ timeout: 2500 })
+  // Ana right, Ben wrong: Ana wins
+  await pickRight(ana)
+  await pickWrong(ben)
+  await expect(ana.getByRole('region', { name: 'Duel result' })).toContainText('You win!')
+  await expect(ben.getByRole('region', { name: 'Duel result' })).toContainText('You lose')
+  await expect(ben.getByText('You picked')).toBeVisible()
+  // The streak counts questions both got right (one here), not points
+  await expect(ana.getByRole('region', { name: 'Duel result' })).toContainText('Streak: 1 flag both right')
+  // A third player searching waits for their own opponent
   const cyd = await open(browser, 'Cyd', errors)
   await cyd.getByRole('button', { name: 'Find a match' }).click()
   await expect(cyd.getByText('Looking for an opponent…')).toBeVisible()
   await cyd.getByRole('button', { name: 'Cancel' }).click()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('duel: both wrong means both lose; no answers means a tie', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const errors: string[] = []
+  const one = await duel(browser, errors)
+  await pickWrong(one.ana)
+  await pickWrong(one.ben)
+  await expect(one.ana.getByRole('region', { name: 'Duel result' })).toContainText('You both lost')
+  await expect(one.ben.getByRole('region', { name: 'Duel result' })).toContainText('You both lost')
+  const two = await duel(browser, errors)
+  await expect(two.ana.getByRole('region', { name: 'Duel result' })).toContainText('It’s a tie', { timeout: 14_000 })
   expect(errors, errors.join('\n')).toEqual([])
 })
 

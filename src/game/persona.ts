@@ -515,4 +515,10 @@ export const ONLINE = {
   won: ['First place. I’ll allow it. Once.', 'You won. Everyone else should practise. You too, honestly.'],
   podium: ['A podium finish. Respectable, in a participation-trophy way.'],
   lost: ['Not your day. Or week. Practise mode is right there.', 'You lost to humans. That stings differently.'],
+  duelWon: ['You won the duel. Your opponent will be thinking about that flag for weeks.', 'Victory. Try not to gloat. That’s my department.'],
+  duelLost: ['One wrong flag and it’s over. Harsh? Yes. Educational? Also yes.', 'Defeated by a single flag. I’d frame it, as a warning.'],
+  duelTie: ['Neither of you answered. A tie by mutual paralysis.', 'Ten seconds of silence from both of you. Moving.'],
+  duelBothLost: ['Both wrong. Nobody wins. Everyone learns. Mostly me, about you.', 'You both missed it. The flag wins this round.'],
+  duelDraw: ['Thirty in a row, both of you. Fine. A draw. I’m annoyed.'],
+  duelLeft: ['Your opponent fled. Victory by intimidation still counts.'],
 }

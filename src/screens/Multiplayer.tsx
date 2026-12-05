@@ -215,7 +215,12 @@ function RoomScreen({ code, name, onLeave, onNewMatch }: { code: string; name: s
       {(room.phase === 'countdown' || room.phase === 'round' || room.phase === 'reveal') && (
         <Round room={room} offset={offset} send={send} onGuess={onGuess} />
       )}
-      {room.phase === 'final' && <Final room={room} isHost={isHost} send={send} onLeave={onLeave} onNewMatch={onNewMatch} />}
+      {room.phase === 'final' &&
+        (room.duel ? (
+          <DuelFinal room={room} isHost={isHost} send={send} onNewMatch={onNewMatch} onLeave={onLeave} />
+        ) : (
+          <Final room={room} isHost={isHost} send={send} onLeave={onLeave} onNewMatch={onNewMatch} />
+        ))}
     </main>
   )
 }
@@ -370,10 +375,23 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
   )
 
   const total = room.phase === 'round' ? room.settings.seconds : room.phase === 'countdown' ? 3 : 4.5
+  const duel = room.duel
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_17rem]">
+    <div className={duel ? 'mx-auto w-full max-w-2xl' : 'grid gap-4 md:grid-cols-[1fr_17rem]'}>
       <section className="flex flex-col gap-3">
+        {duel && <VersusBar room={room} />}
+        {duel ? (
+          // Duels: just the clock, and only while a question is live
+          room.phase === 'round' && (
+            <div className="flex items-center gap-3" role="timer" aria-label={`${Math.ceil(left)} seconds left`}>
+              <div className="bar flex-1">
+                <div className="!transition-[width] !duration-100 !ease-linear" style={{ width: `${Math.min(100, (left / total) * 100)}%`, ...(left <= 3 && { background: 'var(--color-wrong)' }) }} />
+              </div>
+              <span className={`w-9 text-right font-extrabold tabular-nums ${left <= 3 ? 'text-wrong-ink' : ''}`}>{Math.ceil(left)}s</span>
+            </div>
+          )
+        ) : (
         <div className="flex items-center gap-3">
           <span className="display text-xl tabular-nums">
             {Math.max(1, room.round + 1)}/{room.totalRounds}
@@ -386,6 +404,7 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
             <Icon name="star" /> {me?.score.toLocaleString('en-US') ?? 0}
           </span>
         </div>
+        )}
 
         {room.phase === 'countdown' ? (
           <div className="card grid aspect-[4/3] place-items-center md:aspect-[16/9]">
@@ -420,26 +439,38 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
         )}
         {room.phase === 'round' && answered && (
           <p className="text-center text-sm font-bold text-muted" role="status">
-            Locked in. Waiting for the others…
+            Locked in. {duel ? 'Waiting for your opponent…' : 'Waiting for the others…'}
           </p>
         )}
-        {room.phase === 'reveal' && flag && (
+        {room.phase === 'reveal' && flag && !duel && (
           <p className="pop-in text-center text-sm text-muted">
             It was <span className="font-extrabold text-fg">{room.answer}</span>. {flag.hint}
           </p>
         )}
-        <Mascot mood={moonpie.mood} size={64} reactionKey={moonpie.n} say={moonpie.line} />
+        {room.phase === 'reveal' && duel && (
+          <p className="pop-in text-center font-extrabold text-correct-ink" role="status">
+            Both right! Next one…
+          </p>
+        )}
+        {!duel && <Mascot mood={moonpie.mood} size={64} reactionKey={moonpie.n} say={moonpie.line} />}
       </section>
 
+      {!duel && (
       <aside className="card h-fit p-4" aria-label="Scores">
         <h2 className="display mb-3 text-xl">Scores</h2>
         <ol className="flex flex-col gap-2">
           {[...room.players]
             .sort((a, b) => b.score - a.score)
             .map((p) => (
-              <li key={p.id} className={`flex items-center gap-2.5 ${p.connected ? '' : 'opacity-50'}`}>
+              <li
+                key={p.id}
+                className={`flex items-center gap-2.5 ${p.connected ? '' : 'opacity-50'} ${p.id === room.you.id ? '-mx-2 rounded-[10px] bg-accent-dim px-2 py-1' : ''}`}
+              >
                 <Avatar p={p} size={30} />
-                <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
+                <span className="min-w-0 flex-1 truncate font-bold">
+                  {p.name}
+                  {p.id === room.you.id && <span className="text-accent"> (you)</span>}
+                </span>
                 {room.phase === 'reveal' && p.lastPoints > 0 && <span className="pop-in text-sm font-extrabold text-correct-ink">+{p.lastPoints}</span>}
                 {room.phase === 'round' && p.done && <Icon name="check" className="text-correct-ink" />}
                 <span className="w-14 text-right font-extrabold tabular-nums">{p.score.toLocaleString('en-US')}</span>
@@ -447,6 +478,40 @@ function Round({ room, offset, send, onGuess }: { room: RoomView; offset: number
             ))}
         </ol>
       </aside>
+      )}
+    </div>
+  )
+}
+
+/** Duels: you on the left, your opponent on the right, the streak in the middle */
+function VersusBar({ room }: { room: RoomView }) {
+  const me = room.players.find((p) => p.id === room.you.id)
+  const them = room.players.find((p) => p.id !== room.you.id)
+  return (
+    <div className="flex items-stretch gap-2" aria-label="Duel">
+      <VersusSide room={room} p={me} you />
+      <div className="flex shrink-0 flex-col items-center justify-center px-1 text-center">
+        <span className="display text-2xl text-accent">VS</span>
+        <span className="text-xs font-extrabold text-muted tabular-nums">Streak {room.duel?.streak ?? 0}</span>
+      </div>
+      <VersusSide room={room} p={them} you={false} />
+    </div>
+  )
+}
+
+function VersusSide({ room, p, you }: { room: RoomView; p: PlayerView | undefined; you: boolean }) {
+  const status = !p ? 'Left' : !p.connected ? 'Disconnected' : room.phase === 'round' ? (p.done ? 'Locked in' : 'Thinking…') : room.phase === 'reveal' ? 'Right!' : 'Ready'
+  const locked = !!p?.done && room.phase === 'round'
+  return (
+    <div className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-ui)] border-2 p-2.5 ${you ? 'border-accent bg-accent-dim' : 'flex-row-reverse border-line bg-surface text-right'}`}>
+      {p && <Avatar p={p} size={40} />}
+      <div className="min-w-0">
+        <p className="text-xs font-extrabold text-muted uppercase">{you ? 'You' : 'Opponent'}</p>
+        <p className={`truncate font-extrabold ${you ? 'text-accent' : ''}`}>{p?.name ?? '…'}</p>
+        <p className={`text-xs font-bold ${locked ? 'text-correct-ink' : 'text-muted'}`}>
+          {locked && <Icon name="check" />} {status}
+        </p>
+      </div>
     </div>
   )
 }
@@ -525,6 +590,86 @@ function Searching({ onCancel, onMatched, onError }: { onCancel: () => void; onM
 
 // ------------------------------------------------------------ Final standings
 
+/** The end of a duel: who won, and the flag that decided it */
+function DuelFinal({ room, isHost, send, onNewMatch, onLeave }: { room: RoomView; isHost: boolean; send: Send; onNewMatch: () => void; onLeave: () => void }) {
+  const duel = room.duel!
+  const o = duel.outcome
+  const meId = room.you.id
+  const them = room.players.find((p) => p.id !== meId)
+  const won = o?.kind === 'win' && o.winnerId === meId
+  const { title, mood, pool } =
+    o?.kind === 'win'
+      ? won
+        ? { title: 'You win!', mood: 'eyeroll' as Mood, pool: o.reason === 'left' ? ONLINE.duelLeft : ONLINE.duelWon }
+        : { title: 'You lose', mood: 'facepalm' as Mood, pool: ONLINE.duelLost }
+      : o?.kind === 'tie'
+        ? { title: 'It’s a tie', mood: 'eyeroll' as Mood, pool: ONLINE.duelTie }
+        : o?.kind === 'bothLost'
+          ? { title: 'You both lost', mood: 'facepalm' as Mood, pool: ONLINE.duelBothLost }
+          : { title: 'A draw!', mood: 'smug' as Mood, pool: ONLINE.duelDraw }
+  const [line] = useState(() => pick(pool))
+  const decider = duel.decider ? countryByCode(duel.decider) : null
+  const pickName = (id: string | undefined) => {
+    const c = id ? duel.picks?.[id] : null
+    return c ? countryByCode(c)?.name ?? c : 'no answer'
+  }
+  const reason =
+    o?.kind === 'win' && o.reason === 'left'
+      ? `${them?.name ?? 'Your opponent'} left the duel.`
+      : o?.kind === 'draw'
+        ? `${duel.streak} flags in a row, both of you.`
+        : decider
+          ? null
+          : ''
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      {won && <Confetti />}
+      <section className="card flex flex-col items-center gap-2 p-6 text-center" aria-label="Duel result">
+        <p className={`display text-5xl ${won ? 'text-accent' : o?.kind === 'win' ? 'text-wrong-ink' : ''}`}>{title}</p>
+        <p className="font-bold text-muted">
+          Streak: {duel.streak} {duel.streak === 1 ? 'flag' : 'flags'} both right
+        </p>
+        {reason && <p className="font-bold">{reason}</p>}
+        {decider && o?.kind !== 'draw' && !(o?.kind === 'win' && o.reason === 'left') && (
+          <div className="mt-2 flex w-full flex-col items-center gap-3">
+            <div className="w-40">
+              <Flag country={decider} revealName variant="thumb" />
+            </div>
+            <p className="text-sm">
+              It was <span className="font-extrabold">{decider.name}</span>.
+            </p>
+            <div className="grid w-full grid-cols-2 gap-2 text-sm">
+              <p className="rounded-[10px] bg-accent-dim p-2">
+                <span className="block text-xs font-extrabold text-muted uppercase">You picked</span>
+                <span className="font-extrabold">{pickName(meId)}</span>
+              </p>
+              <p className="rounded-[10px] bg-raised p-2">
+                <span className="block text-xs font-extrabold text-muted uppercase">{them?.name ?? 'Opponent'} picked</span>
+                <span className="font-extrabold">{pickName(them?.id)}</span>
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+      <Mascot mood={mood} size={80} say={line} />
+      <div className="grid grid-cols-2 gap-3">
+        <button className="btn btn-primary" onClick={onNewMatch}>
+          <Icon name="users" /> New match
+        </button>
+        {isHost && them?.connected ? (
+          <button className="btn btn-ghost" onClick={() => send({ t: 'start' })}>
+            <Icon name="restart" /> Rematch
+          </button>
+        ) : (
+          <button className="btn btn-ghost" onClick={onLeave}>
+            Leave
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Final({ room, isHost, send, onLeave, onNewMatch }: { room: RoomView; isHost: boolean; send: Send; onLeave: () => void; onNewMatch: () => void }) {
   const ranked = useMemo(() => [...room.players].sort((a, b) => b.score - a.score), [room.players])
   const place = ranked.findIndex((p) => p.id === room.you.id)
@@ -575,7 +720,7 @@ function Final({ room, isHost, send, onLeave, onNewMatch }: { room: RoomView; is
         // A duel: find someone new, or ask for a rematch
         <div className="grid grid-cols-2 gap-3">
           <button className="btn btn-primary" onClick={onNewMatch}>
-            <Icon name="users" /> New opponent
+            <Icon name="users" /> New match
           </button>
           {isHost ? (
             <button className="btn btn-ghost" onClick={() => send({ t: 'start' })}>
