@@ -263,3 +263,38 @@ test('Meet the developer: the GitHub button and the footer credit open a card wi
   await expect(page.locator('footer').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/aishvarya-ramesh/')
   con.assertClean()
 })
+
+test('Globe: explore a country, then play Name it and Find it', async ({ page }) => {
+  test.setTimeout(90_000)
+  const con = watchConsole(page)
+  await page.getByRole('button', { name: 'Globe' }).click()
+  await expect(page.getByText('Inflating the planet…')).toBeHidden({ timeout: 45_000 })
+  // Explore: search flies to the country and opens its details
+  await page.getByRole('textbox', { name: 'Search a country' }).fill('japan')
+  await page.keyboard.press('Enter')
+  const info = page.getByRole('complementary', { name: 'About Japan' })
+  await expect(info).toBeVisible()
+  await expect(info.getByText('Tokyo').first()).toBeVisible()
+  await expect(info.getByText('Japanese yen (¥)')).toBeVisible()
+  await info.getByRole('button', { name: 'Close' }).click()
+  await expect(info).toBeHidden()
+  // Name it: four choices, answer with a key, feedback, continue
+  await page.getByRole('tab', { name: 'Name it' }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText(/Name the glowing country · 1\/10/)).toBeVisible()
+  await page.keyboard.press('1')
+  await expect(page.getByRole('status')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/· 2\/10/)).toBeVisible()
+  // Find it (cities): skip shows the answer and scores nothing
+  await page.getByRole('tab', { name: 'Find it' }).click()
+  await page.getByRole('radio', { name: 'Cities' }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText(/Find the city · 1\/10/)).toBeVisible()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('status').getByText('Skipped')).toBeVisible()
+  // Back home
+  await page.getByRole('button', { name: 'Back to home' }).click()
+  await expect(page.getByRole('heading', { name: /fun with flags/i })).toBeVisible()
+  con.assertClean()
+})

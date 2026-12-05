@@ -11,7 +11,11 @@ import { VitePWA } from 'vite-plugin-pwa'
  */
 export default defineConfig(({ mode }) => ({
   base: mode === 'native' ? './' : '/fun-with-flags/',
-  build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
+  build: {
+    outDir: mode === 'native' ? 'dist-native' : 'dist',
+    // The lazy-loaded globe chunk carries three.js; it is only fetched when the globe opens
+    chunkSizeWarningLimit: 2500,
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -22,12 +26,22 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         // Cache every flag SVG so the game works fully offline
         globPatterns: ["**/*.{js,css,html,svg,png,webp,json,woff2}"],
+        // The globe (3D engine, Earth imagery, borders: about 3 MB) is not downloaded up front;
+        // it is cached the first time you open it, and then works offline too
+        globIgnores: ['**/globe/**', '**/assets/Globe-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/globe/') || /\/assets\/Globe-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'globe', expiration: { maxEntries: 30 } },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {
         name: 'Fun with Flags',
         short_name: 'Fun with Flags',
-        description: 'Ad-free retro flag quiz game',
+        description: 'Learn all 195 flags, capitals and the globe with a sarcastic mascot. Free, no ads.',
         theme_color: '#fff7ef',
         background_color: '#fff7ef',
         display: 'standalone',

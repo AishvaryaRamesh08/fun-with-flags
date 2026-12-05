@@ -8,6 +8,7 @@ import { MODE_INFO, type Mode } from '../game/types'
 import { isMastered, reviewCodes, useProgress } from '../store/progress'
 
 const QUIZ_MODES: Mode[] = ['flag-to-name', 'name-to-flag', 'type-it', 'capital']
+const ROW_BTN = 'flex-col gap-0.5 px-1 text-xs md:flex-row md:gap-2 md:px-3 md:text-[17px] [&>span:first-child]:text-lg md:[&>span:first-child]:text-base'
 
 export function Home({ navigate }: { navigate: Navigate }) {
   const progress = useProgress()
@@ -88,13 +89,17 @@ export function Home({ navigate }: { navigate: Navigate }) {
           ))}
         </section>
 
-        <section className="grid grid-cols-2 gap-3">
-          <button onClick={() => navigate({ name: 'flashcards' })} className="btn btn-ghost">
+        {/* Phones: icon over label so three fit in a row */}
+        <section className="grid grid-cols-3 gap-3">
+          <button onClick={() => navigate({ name: 'globe' })} className={`btn btn-ghost ${ROW_BTN}`}>
+            <Icon name="earth" /> Globe
+          </button>
+          <button onClick={() => navigate({ name: 'flashcards' })} className={`btn btn-ghost ${ROW_BTN}`}>
             <Icon name="card" /> Flashcards
           </button>
           <button
             onClick={() => navigate({ name: 'flashcards', reviewOnly: true })}
-            className="btn btn-ghost relative disabled:opacity-40"
+            className={`btn btn-ghost relative disabled:opacity-40 ${ROW_BTN}`}
             disabled={review === 0}
           >
             <Icon name="review" /> Review

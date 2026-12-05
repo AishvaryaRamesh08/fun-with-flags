@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import type { Country } from './data/types'
 import type { GameSettings, Mode } from './game/types'
 import { Flashcards } from './screens/Flashcards'
@@ -12,6 +12,9 @@ import { DeveloperCard } from './components/DeveloperCard'
 import { appReady, syncStatusBar } from './native'
 import { useProgress } from './store/progress'
 
+// The globe (3D engine, imagery and borders) loads only when you open it
+const GlobeScreen = lazy(() => import('./screens/Globe'))
+
 export type Screen =
   | { name: 'home' }
   | { name: 'setup'; mode: Mode }
@@ -19,6 +22,7 @@ export type Screen =
   | { name: 'results'; result: GameResult }
   | { name: 'flashcards'; reviewOnly?: boolean; only?: Country[] }
   | { name: 'stats' }
+  | { name: 'globe' }
 
 export type Navigate = (screen: Screen) => void
 
@@ -54,6 +58,16 @@ export default function App() {
     setScreen(next)
     window.scrollTo(0, 0)
   }, [])
+
+  if (screen.name === 'globe')
+    return (
+      <>
+        <Suspense fallback={<div className="fixed inset-0 bg-[#02040a]" />}>
+          <GlobeScreen navigate={navigate} />
+        </Suspense>
+        <DeveloperCard />
+      </>
+    )
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 md:max-w-3xl md:px-8 lg:max-w-6xl pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),16px)]">

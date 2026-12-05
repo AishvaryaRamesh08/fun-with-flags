@@ -31,6 +31,8 @@ export interface Progress {
   theme: ThemeName
   /** Mastered count of the highest title Moonpie has already announced (titles in game/persona.ts) */
   titleAt?: number
+  /** Best globe scores, e.g. "find-country:easy" (percent) or "find-city:hard" (points) */
+  globeBest?: Record<string, number>
 }
 
 const KEY = 'fun-with-flags:v1'
@@ -171,6 +173,14 @@ export function setSetting(key: 'sound' | 'vibration', value: boolean) {
 
 export function setTheme(theme: ThemeName) {
   update((p) => ({ ...p, theme }))
+}
+
+/** Save a globe round's score if it beats the best for that game; returns true for a new best */
+export function recordGlobeScore(key: string, score: number): boolean {
+  const prev = state.globeBest?.[key] ?? 0
+  if (score <= prev) return false
+  update((p) => ({ ...p, globeBest: { ...p.globeBest, [key]: score } }))
+  return true
 }
 
 /** Remember that Moonpie has announced the title earned at this mastered count */

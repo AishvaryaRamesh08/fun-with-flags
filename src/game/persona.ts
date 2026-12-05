@@ -470,3 +470,35 @@ export function reportCard(r: { pct: number; correct: number; total: number; bes
   ]
   return { grade, rows, note: pick(GRADE_NOTES[grade]) }
 }
+
+// ---------------------------------------------------------------- The globe
+
+export const GLOBE = {
+  explore: [
+    'Spin it. Tap a country. I’ll tell you everything you should already know.',
+    'The whole planet, rendered at great expense so you can poke it.',
+    'Go on, explore. Try not to get lost on a sphere.',
+  ],
+  findStart: ['Find it on the globe. It’s the round thing. You can’t miss it. You will, though.', 'I name a place, you point at it. Even toddlers can point.'],
+  nameStart: ['I highlight a country, you name it. The glowing bit. Yes, that one.', 'The country is lit up like a birthday cake. Name it.'],
+  /** Finding a city: by how far off you were. {city} {km} */
+  cityBullseye: ['{city}. Within {km}. Annoyingly precise.', 'Spot on, {city}. Did you live there? Be honest.'],
+  cityClose: ['{km} from {city}. Close enough for a postcard, not for a pilot.', '{city} is {km} away. In geography terms: neighbours.'],
+  cityFar: ['{km} off. {city} called; it felt ignored.', '{city} was {km} from your pin. A long walk, a short excuse.'],
+  cityLost: ['{km} away. {city} isn’t even on that side of the planet.', 'You missed {city} by {km}. I’ve seen better aim from a weather balloon.'],
+  /** Find a country: clicked the sea or unclaimed land */
+  missedLand: ['That’s not a country. That’s water, or wishful thinking. {a} is over here.', 'You clicked nothing in particular. {a} would like a word.'],
+  /** End of a round, by how well it went */
+  summary: {
+    great: ['A sharp eye for maps. Don’t let it go to your head; it’s round enough already.'],
+    good: ['Respectable. You found more than you lost. Barely.'],
+    poor: ['The planet is large. Your knowledge of it, less so. Again?'],
+  },
+}
+
+/** A Moonpie line for a city guess `km` away */
+export function cityGuessLine(city: string, km: number): string {
+  const pool = km < 75 ? GLOBE.cityBullseye : km < 500 ? GLOBE.cityClose : km < 2500 ? GLOBE.cityFar : GLOBE.cityLost
+  const shown = km < 1 ? 'a stone’s throw' : `${Math.round(km).toLocaleString('en-US')} km`
+  return pick(pool).replace('{city}', city).replace('{km}', shown)
+}
