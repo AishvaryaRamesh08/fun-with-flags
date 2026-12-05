@@ -87,6 +87,7 @@ He's inspired by the "pedantic genius" archetype, but is entirely original: no c
 | **60-second Blitz** | As many as you can before the clock runs out. Streaks earn bonus points. |
 | **Flashcards** | Flip cards with the capital, currency, a memory hint and a fun fact. One at a time or as a grid. |
 | **Review deck** | Every flag you get wrong is saved here until you get it right twice in a row. |
+| **Globe** | A realistic 3D Earth with a political map. **Explore:** search or tap any country to fly there and see its flag, capital, largest city, languages, currency, region, area and a fun fact. **Find it:** we name a country or a city and you tap it on the globe (cities score by distance, with an arc from your pin to the answer). **Name it:** a country glows; pick its name. |
 
 **Make it yours:**
 - **Filters:** pick any mix of continents, a difficulty (Easy, Medium, Hard) and the number of questions. No country ever repeats in a round.
@@ -125,6 +126,7 @@ The native apps are built with [Capacitor](https://capacitorjs.com) from the sam
 
 - **Stack:** React 19, TypeScript, Vite and Tailwind CSS v4. Installable and offline as a PWA; Capacitor for the native apps.
 - **No backend:** progress, settings and theme live in your browser's local storage. Nothing leaves your device.
+- **The globe:** [globe.gl](https://github.com/vasturiano/globe.gl) and three.js, with a custom Earth shader: NASA Blue Marble daylight imagery, city lights on the night side, terrain relief, sun glint on the oceans only, a drifting cloud layer, atmosphere and a 3D star field. *Real sunlight* shows day and night as they are right now. Tiny countries get tappable rings. The globe (about 3 MB) loads only when you open it and is then cached for offline play.
 - **Spaced repetition:** each country moves between Leitner boxes. A flag is *mastered* after three right answers in a row, and wrong answers send it to the Review deck.
 - **Sounds:** synthesised in the browser with the Web Audio API, so there are no audio files to download.
 - **Tests:**
@@ -145,6 +147,8 @@ The native apps are built with [Capacitor](https://capacitorjs.com) from the sam
 ```bash
 npm run data:build     # regenerate countries.json and the flags
 npm run data:validate  # check every country is complete
+npm run data:globe     # rebuild the globe's borders, country details and cities
+node scripts/make-globe-textures.mjs  # recompress the Earth textures
 ```
 
 Spotted a wrong hint or fact? Edit the region file and open a pull request.
@@ -177,7 +181,10 @@ In the game, the GitHub button in the top bar (and the credit in every footer) o
 
 ## Credits
 
-- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT); Afghanistan's current flag from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flag_of_the_Taliban.svg) (public domain).
 - Icons: [Lucide](https://lucide.dev) (ISC); GitHub mark from [Octicons](https://github.com/primer/octicons) (MIT).
 - Typeface: [Nunito](https://fonts.google.com/specimen/Nunito) (OFL).
 - Country data: [mledoze/countries](https://github.com/mledoze/countries) (ODbL).
+- Borders: [Natural Earth](https://www.naturalearthdata.com) 1:50m via [world-atlas](https://github.com/topojson/world-atlas) (public domain).
+- Cities: [GeoNames](https://www.geonames.org) via [all-the-cities](https://github.com/zeke/all-the-cities) (CC BY 4.0).
+- Earth imagery: NASA Blue Marble and Black Marble, as packaged with [three-globe](https://github.com/vasturiano/three-globe) (MIT).

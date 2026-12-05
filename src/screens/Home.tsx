@@ -8,6 +8,7 @@ import { MODE_INFO, type Mode } from '../game/types'
 import { isMastered, reviewCodes, useProgress } from '../store/progress'
 
 const QUIZ_MODES: Mode[] = ['flag-to-name', 'name-to-flag', 'type-it', 'capital']
+const FEATURE_BTN = 'min-h-[4.5rem] justify-start gap-3 px-3 md:min-h-[clamp(4.5rem,10vh,6rem)] md:justify-center md:gap-4 md:short:min-h-[4.5rem]'
 
 export function Home({ navigate }: { navigate: Navigate }) {
   const progress = useProgress()
@@ -66,9 +67,26 @@ export function Home({ navigate }: { navigate: Navigate }) {
               )}
             </div>
           </div>
-          <button onClick={() => navigate({ name: 'setup', mode: 'blitz' })} className="btn btn-primary min-h-16 w-full text-2xl md:min-h-[clamp(4rem,9vh,5.5rem)] md:text-3xl md:short:text-2xl">
-            <Icon name="zap" /> 60-second Blitz
-          </button>
+          {/* The two headline features, side by side */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => navigate({ name: 'setup', mode: 'blitz' })}
+              className={`btn btn-primary ${FEATURE_BTN}`}
+            >
+              <Icon name="zap" className="text-3xl md:text-4xl" />
+              <span className="min-w-0 text-left">
+                <span className="block text-xl md:text-2xl">Blitz</span>
+                <span className="block text-xs leading-tight font-bold tracking-normal whitespace-normal normal-case opacity-90">60 seconds, go</span>
+              </span>
+            </button>
+            <button onClick={() => navigate({ name: 'globe' })} className={`btn globe-btn ${FEATURE_BTN}`}>
+              <span className="mini-earth h-10 w-10 shrink-0 rounded-full md:h-12 md:w-12" aria-hidden />
+              <span className="min-w-0 text-left">
+                <span className="block text-xl md:text-2xl">Globe</span>
+                <span className="block text-xs leading-tight font-bold tracking-normal whitespace-normal normal-case opacity-85">Explore, find, name</span>
+              </span>
+            </button>
+          </div>
         </div>
       </section>
 

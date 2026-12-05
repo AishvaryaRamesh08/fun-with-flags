@@ -419,6 +419,111 @@ input {
   from { transform: scale(0.6); opacity: 0; }
 }
 
+/* ---------- Globe ---------- */
+/* Panels floating over the 3D globe: the theme's surface, slightly see-through, so they read on any part of the planet */
+.glass {
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.28);
+}
+.globe-tip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(8 12 22 / 0.86);
+  color: #fff;
+  font: 800 13px/1.2 var(--font-body);
+}
+/* Tiny countries: a ring you can tap */
+.globe-pin-tiny {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.2);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.globe-pin-tiny:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+.globe-pin-tiny.is-on {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+/* City pins with a label */
+.globe-pin:not(.globe-pin-tiny) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.globe-pin-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgb(0 0 0 / 0.45);
+}
+.globe-pin-capital .globe-pin-dot {
+  background: var(--color-accent);
+  border-color: #fff;
+}
+.globe-pin-answer .globe-pin-dot {
+  background: var(--color-correct);
+  border-color: #fff;
+}
+.globe-pin-label {
+  color: #fff;
+  font: 800 13px/1 var(--font-body);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.6);
+}
+.info-panel {
+  animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheet-up {
+  from { transform: translateY(40%); opacity: 0; }
+}
+@media (min-width: 768px) {
+  .info-panel {
+    animation-name: panel-in;
+  }
+  @keyframes panel-in {
+    from { transform: translateX(-24px); opacity: 0; }
+  }
+}
+
+/* Home's Globe button: a slice of space with a small, slowly turning Earth */
+.globe-btn {
+  border-color: #1f3357;
+  background: radial-gradient(120% 140% at 20% 20%, #1b3a6b 0%, #0b1730 55%, #070e1f 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 #050a16;
+}
+@media (hover: hover) {
+  .globe-btn:hover {
+    filter: brightness(1.12);
+  }
+}
+.mini-earth {
+  background: url('/globe/earth-thumb.webp') 0 50% / 200% 100% repeat-x;
+  box-shadow: inset -6px -5px 12px rgb(0 0 0 / 0.6), inset 3px 3px 8px rgb(255 255 255 / 0.25), 0 0 14px rgb(127 184 255 / 0.55);
+  animation: earth-turn 24s linear infinite;
+}
+@keyframes earth-turn {
+  to {
+    background-position: -200% 50%;
+  }
+}
+
 /* ---------- Meet the developer card ---------- */
 .dev-card::backdrop {
   background: rgb(20 12 6 / 0.45);

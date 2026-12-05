@@ -8,7 +8,7 @@
  *
  * Run: npm run data:build
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Continent, Country } from '../src/data/types.ts'
@@ -84,7 +84,9 @@ const countries: Country[] = selected
     ].filter((x) => x !== c.cca2 && codes.has(x))
 
     const code = c.cca2.toLowerCase()
-    copyFileSync(join(flagSrc, `${code}.svg`), join(flagOut, `${code}.svg`))
+    // A hand-made flag in data/curated/flags wins over flag-icons (e.g. Afghanistan's current flag)
+    const curatedFlag = join(root, 'data/curated/flags', `${code}.svg`)
+    copyFileSync(existsSync(curatedFlag) ? curatedFlag : join(flagSrc, `${code}.svg`), join(flagOut, `${code}.svg`))
 
     return {
       code: c.cca2,

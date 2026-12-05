@@ -14,7 +14,8 @@
     "e2e": "playwright test",
     "app:sync": "vite build --mode native && cap sync",
     "app:ios": "npm run app:sync && cap open ios",
-    "app:android": "npm run app:sync && cap open android"
+    "app:android": "npm run app:sync && cap open android",
+    "data:globe": "tsx scripts/build-globe-data.ts"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",
@@ -23,9 +24,12 @@
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
     "@fontsource/nunito": "^5.3.0",
+    "globe.gl": "^2.46.2",
     "lucide-static": "^1.87.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",
@@ -36,7 +40,11 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^6.1.2",
+    "all-the-cities": "^3.1.0",
     "flag-icons": "^7.6.0",
     "oxlint": "^1.90.0",
     "tailwindcss": "^4.3.5",
@@ -44,6 +52,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "world-atlas": "^2.0.2"
   }
 }

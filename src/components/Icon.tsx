@@ -30,6 +30,12 @@ import i_vibrate from 'lucide-static/icons/vibrate.svg?raw'
 import i_trash from 'lucide-static/icons/trash-2.svg?raw'
 import i_globe from 'lucide-static/icons/globe.svg?raw'
 import i_external from 'lucide-static/icons/external-link.svg?raw'
+import i_plus from 'lucide-static/icons/plus.svg?raw'
+import i_minus from 'lucide-static/icons/minus.svg?raw'
+import i_locate from 'lucide-static/icons/locate-fixed.svg?raw'
+import i_sun from 'lucide-static/icons/sun.svg?raw'
+import i_moon from 'lucide-static/icons/moon.svg?raw'
+import i_cloud from 'lucide-static/icons/cloud.svg?raw'
 import i_timer from 'lucide-static/icons/timer.svg?raw'
 import i_share from 'lucide-static/icons/share.svg?raw'
 import i_flag from 'lucide-static/icons/flag.svg?raw'
@@ -56,6 +62,12 @@ const ICONS = {
   star: i_star,
   share: i_share,
   timer: i_timer,
+  plus: i_plus,
+  minus: i_minus,
+  locate: i_locate,
+  sun: i_sun,
+  moon: i_moon,
+  cloud: i_cloud,
   globe: i_globe,
   external: i_external,
   down: i_down,
