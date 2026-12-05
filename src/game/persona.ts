@@ -502,3 +502,23 @@ export function cityGuessLine(city: string, km: number): string {
   const shown = km < 1 ? 'a stone’s throw' : `${Math.round(km).toLocaleString('en-US')} km`
   return pick(pool).replace('{city}', city).replace('{km}', shown)
 }
+
+// ---------------------------------------------------------------- Online play
+
+export const ONLINE = {
+  entry: ['Play against actual humans. Finally, someone for you to lose to.', 'Invite your friends. I’ll judge all of you equally harshly.'],
+  lobbyHost: ['You’re the host. Power suits you poorly, but go ahead.', 'Pick the settings. Choose wisely. You won’t.'],
+  lobbyGuest: ['Waiting for the host. Use this time to memorise every flag. All of them.', 'The host is deciding. Hosts are like that.'],
+  countdown: ['Fingers on keyboards. Brains optional.', 'Three, two, one, panic.'],
+  found: ['Got it. Don’t celebrate; the others are watching.', 'Correct, and quickly. Who are you?', 'Yes. Now sit there smugly. That’s my job, but fine.'],
+  wrong: ['Wrong. Your opponent is smiling. I can tell.', 'Not that one. The flag remains unimpressed.', 'Locked in and wrong. A bold combination.', 'Nope. Points stay with people who know things.'],
+  won: ['First place. I’ll allow it. Once.', 'You won. Everyone else should practise. You too, honestly.'],
+  podium: ['A podium finish. Respectable, in a participation-trophy way.'],
+  lost: ['Not your day. Or week. Practise mode is right there.', 'You lost to humans. That stings differently.'],
+  duelWon: ['You won the duel. Your opponent will be thinking about that flag for weeks.', 'Victory. Try not to gloat. That’s my department.'],
+  duelLost: ['One wrong flag and it’s over. Harsh? Yes. Educational? Also yes.', 'Defeated by a single flag. I’d frame it, as a warning.'],
+  duelTie: ['Neither of you answered. A tie by mutual paralysis.', 'Ten seconds of silence from both of you. Moving.'],
+  duelBothLost: ['Both wrong. Nobody wins. Everyone learns. Mostly me, about you.', 'You both missed it. The flag wins this round.'],
+  duelDraw: ['Thirty in a row, both of you. Fine. A draw. I’m annoyed.'],
+  duelLeft: ['Your opponent fled. Victory by intimidation still counts.'],
+}

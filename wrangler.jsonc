@@ -1,0 +1,22 @@
+{
+  // Fun with Flags on Cloudflare Workers: the website (static assets) plus multiplayer rooms (Durable Objects).
+  // Deploy: npm run cf:deploy   ·   Local: npm run cf:dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fun-with-flags",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist-cf",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Matchmaker"] }],
+  "observability": { "enabled": true }
+}

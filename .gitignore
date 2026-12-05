@@ -32,3 +32,7 @@ dist-ssr
 
 # Native app web bundle (rebuilt by npm run app:sync)
 /dist-native/
+
+# Cloudflare build and local worker state
+/dist-cf/
+/.wrangler/

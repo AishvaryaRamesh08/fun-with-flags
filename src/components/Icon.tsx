@@ -36,6 +36,7 @@ import i_locate from 'lucide-static/icons/locate-fixed.svg?raw'
 import i_sun from 'lucide-static/icons/sun.svg?raw'
 import i_moon from 'lucide-static/icons/moon.svg?raw'
 import i_cloud from 'lucide-static/icons/cloud.svg?raw'
+import i_users from 'lucide-static/icons/users.svg?raw'
 import i_timer from 'lucide-static/icons/timer.svg?raw'
 import i_share from 'lucide-static/icons/share.svg?raw'
 import i_flag from 'lucide-static/icons/flag.svg?raw'
@@ -62,6 +63,7 @@ const ICONS = {
   star: i_star,
   share: i_share,
   timer: i_timer,
+  users: i_users,
   plus: i_plus,
   minus: i_minus,
   locate: i_locate,

@@ -65,6 +65,9 @@ export async function optionIndex(page: Page, correct: boolean) {
 /** Answer the current question by keyboard, then press Enter to skip the reading pause */
 /** Wait until the next card has finished swishing in and can be answered */
 export async function waitForQuestion(page: Page) {
+  // The quiz screen loads on demand: wait until it's actually showing (its Quit button), not the screen before it
+  await expect(page.getByRole('button', { name: /quit game/i })).toBeVisible()
+  await expect(page.locator('main section .grid > button').first()).toBeVisible()
   await expect(page.locator('.card-swish-out')).toHaveCount(0)
   await expect(page.locator('main section .grid > button[disabled]')).toHaveCount(0)
 }
