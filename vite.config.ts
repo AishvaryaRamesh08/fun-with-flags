@@ -10,9 +10,12 @@ import { VitePWA } from 'vite-plugin-pwa'
  *   app itself, so paths are relative and there is no service worker (it isn't supported inside the app's web view).
  */
 export default defineConfig(({ mode }) => ({
-  base: mode === 'native' ? './' : '/fun-with-flags/',
+  // GitHub Pages serves the site under /fun-with-flags/; Cloudflare and the phone apps serve it at the root
+  base: mode === 'native' ? './' : mode === 'cloudflare' ? '/' : '/fun-with-flags/',
+  // Multiplayer API: in development, forward /api to the local Cloudflare worker (npm run cf:dev)
+  server: { proxy: { '/api': { target: 'http://localhost:8787', ws: true } } },
   build: {
-    outDir: mode === 'native' ? 'dist-native' : 'dist',
+    outDir: mode === 'native' ? 'dist-native' : mode === 'cloudflare' ? 'dist-cf' : 'dist',
     // The lazy-loaded globe chunk carries three.js; it is only fetched when the globe opens
     chunkSizeWarningLimit: 2500,
   },

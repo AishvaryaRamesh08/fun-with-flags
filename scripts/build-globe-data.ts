@@ -43,6 +43,41 @@ mkdirSync(join(root, 'public/globe'), { recursive: true })
 writeFileSync(join(root, 'public/globe/countries.topo.json'), JSON.stringify(topo))
 const shaped = new Set(topo.objects.countries.geometries.map((g: { properties: { code?: string } }) => g.properties.code).filter(Boolean))
 
+// --- Crisp lines: country borders and coastlines from Natural Earth 1:10m, each drawn once
+// (polygon outlines would draw every shared border twice). Simplified, then stored as Int16 pairs:
+//   [Int32 borderLineCount] then per line: [Int16 pointCount, then pointCount × (Int16 lng, Int16 lat)]
+// Coordinates are scaled to the Int16 range (about 600 m precision), plenty for a globe.
+{
+  const { mesh } = require('topojson-client')
+  const { presimplify, simplify, quantile } = require('topojson-simplify')
+  const base = presimplify(structuredClone(require('world-atlas/countries-10m.json')))
+  const at = (keep: number) => simplify(structuredClone(base), quantile(base, keep))
+  const tb = at(0.25)
+  const tc = at(0.16)
+  const borders: [number, number][][] = mesh(tb, tb.objects.countries, (a: unknown, b: unknown) => a !== b).coordinates
+  const coast: [number, number][][] = mesh(tc, tc.objects.countries, (a: unknown, b: unknown) => a === b).coordinates
+  const lines = [...borders, ...coast].filter((l) => l.length > 1)
+  const words = 2 + lines.reduce((n, l) => n + 1 + Math.ceil(l.length / 32767) + l.length * 2, 0)
+  const out = new Int16Array(words + 8)
+  const head = new Int32Array(out.buffer, 0, 1)
+  head[0] = borders.filter((l) => l.length > 1).length
+  let i = 2
+  for (const line of lines) {
+    // Lines longer than the Int16 count are split
+    for (let s = 0; s < line.length; s += 32000) {
+      const part = line.slice(s ? s - 1 : 0, s + 32000)
+      out[i++] = part.length
+      for (const [lng, lat] of part) {
+        out[i++] = Math.round((lng / 180) * 32767)
+        out[i++] = Math.round((lat / 90) * 32767)
+      }
+    }
+  }
+  writeFileSync(join(root, 'public/globe/borders.bin'), Buffer.from(out.buffer, 0, i * 2))
+  const pts = (ls: unknown[][]) => ls.reduce((n, l) => n + l.length, 0)
+  console.log(`✔ borders ${pts(borders)} pts, coastlines ${pts(coast)} pts → public/globe/borders.bin (${((i * 2) / 1024).toFixed(0)} KB)`)
+}
+
 // --- Cities (GeoNames: city-proper populations)
 const cities: City[] = require('all-the-cities')
 const round = (n: number) => Math.round(n * 1000) / 1000

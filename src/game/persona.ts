@@ -502,3 +502,18 @@ export function cityGuessLine(city: string, km: number): string {
   const shown = km < 1 ? 'a stone’s throw' : `${Math.round(km).toLocaleString('en-US')} km`
   return pick(pool).replace('{city}', city).replace('{km}', shown)
 }
+
+// ---------------------------------------------------------------- Online play
+
+export const ONLINE = {
+  entry: ['Play against actual humans. Finally, someone for you to lose to.', 'Invite your friends. I’ll judge all of you equally harshly.'],
+  lobbyHost: ['You’re the host. Power suits you poorly, but go ahead.', 'Pick the settings. Choose wisely. You won’t.'],
+  lobbyGuest: ['Waiting for the host. Use this time to memorise every flag. All of them.', 'The host is deciding. Hosts are like that.'],
+  countdown: ['Fingers on keyboards. Brains optional.', 'Three, two, one, panic.'],
+  found: ['Got it. Don’t celebrate; the others are watching.', 'Correct, and quickly. Who are you?', 'Yes. Now sit there smugly. That’s my job, but fine.'],
+  wrong: ['Nope. Try again before your opponents notice.', 'Wrong. The flag remains unimpressed.', 'Not that one. Keep typing, champion.'],
+  outOfTries: ['Out of tries. Spectate with dignity.', 'No tries left. Watch and learn. Mostly watch.'],
+  won: ['First place. I’ll allow it. Once.', 'You won. Everyone else should practise. You too, honestly.'],
+  podium: ['A podium finish. Respectable, in a participation-trophy way.'],
+  lost: ['Not your day. Or week. Practise mode is right there.', 'You lost to humans. That stings differently.'],
+}

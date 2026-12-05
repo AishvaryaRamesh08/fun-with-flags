@@ -12,6 +12,7 @@ import { ALL_COUNTRIES, countryByCode } from '../game/engine'
 import { matchCountry } from '../game/match'
 import { GLOBE, cityGuessLine, pick, rightLine, timeoutLine, wrongLine } from '../game/persona'
 import { TIMER_CHOICES } from '../game/types'
+import { createBorders, type BorderLayer } from '../globe/borders'
 import { createClouds, createEarthMaterial, createStars, loadTexture, subsolarPoint } from '../globe/earth'
 import {
   CITIES,
@@ -87,6 +88,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   const globe = useRef<GlobeInstance | null>(null)
   const earth = useRef<ShaderMaterial | null>(null)
   const clouds = useRef<Mesh | null>(null)
+  const lines = useRef<BorderLayer | null>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -161,6 +163,12 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
           .polygonsTransitionDuration(250)
           .polygonSideColor(() => 'rgba(0,0,0,0)')
         setReady(true)
+        // Crisp borders and coastlines (drawn once each, fixed pixel width)
+        createBorders((lat, lng, alt) => g.getCoords(lat, lng, alt), el.clientWidth, el.clientHeight).then((layer) => {
+          if (disposed) return
+          lines.current = layer
+          g.scene().add(layer.group)
+        })
         // Clouds are big: they fade in after the planet is up
         loadTexture('clouds.webp').then((t) => {
           if (disposed) return
@@ -187,6 +195,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
       const len = Math.hypot(sun[0], sun[1], sun[2]) || 1
       const dir = [sun[0] / len, sun[1] / len, sun[2] / len] as const
       earth.current?.uniforms.sunDir.value.set(...dir)
+      lines.current?.setZoom(g.pointOfView().altitude)
       const cm = clouds.current
       if (cm) {
         ;(cm.material as ShaderMaterial).uniforms.sunDir.value.set(...dir)
@@ -195,7 +204,10 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
     }
     tick()
 
-    const onResize = () => g.width(el.clientWidth).height(el.clientHeight)
+    const onResize = () => {
+      g.width(el.clientWidth).height(el.clientHeight)
+      lines.current?.setResolution(el.clientWidth, el.clientHeight)
+    }
     window.addEventListener('resize', onResize)
     return () => {
       disposed = true
@@ -298,13 +310,10 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
       if (code === hovered && (mode === 'explore' || (mode === 'find' && !answered))) return 'rgba(255,255,255,0.2)'
       return 'rgba(0,0,0,0)'
     }
-    const raised = (d: object) => {
-      const code = (d as CountryShape).properties.code
-      return code && (code === selected || (showTarget && code === targetCode)) && mode !== 'find' ? 0.022 : code && answered && (code === targetCode || code === chosen) ? 0.018 : 0.005
-    }
     g.polygonCapColor(cap)
-      .polygonAltitude(raised)
-      .polygonStrokeColor((d: object) => ((d as CountryShape).properties.code ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.32)'))
+      // Every shape sits at the same height, just under the border lines, so highlighted countries keep their outline
+      .polygonAltitude(0.003)
+      .polygonStrokeColor(() => false) // outlines come from the border layer instead
       .polygonLabel((d: object) => {
         // Names only while exploring: in the games they would give the answer away
         const code = (d as CountryShape).properties.code
