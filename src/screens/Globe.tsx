@@ -13,6 +13,7 @@ import { matchCountry } from '../game/match'
 import { GLOBE, cityGuessLine, pick, rightLine, timeoutLine, wrongLine } from '../game/persona'
 import { TIMER_CHOICES } from '../game/types'
 import { createBorders, type BorderLayer } from '../globe/borders'
+import { TERRITORIES, inSentence, territoryFor, type Territory } from '../globe/territories'
 import { createClouds, createEarthMaterial, createStars, loadTexture, subsolarPoint } from '../globe/earth'
 import {
   CITIES,
@@ -89,11 +90,16 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   const earth = useRef<ShaderMaterial | null>(null)
   const clouds = useRef<Mesh | null>(null)
   const lines = useRef<BorderLayer | null>(null)
+  /** Middle of each non-country shape (for flying to a territory found by search) */
+  const territoryCentres = useRef(new Map<string, LatLng>())
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
 
   const [mode, setMode] = useState<GlobeMode>('explore')
   const [selected, setSelected] = useState<string | null>(null)
+  /** Explore: a piece of land that isn't one of the 195 (Natural Earth shape name), e.g. Greenland */
+  const [territory, setTerritory] = useState<string | null>(null)
+  /** A country code, or "t:" + shape name for other land */
   const [hovered, setHovered] = useState<string | null>(null)
   const [realSun, setRealSun] = useState(false)
   const [showClouds, setShowClouds] = useState(true)
@@ -157,6 +163,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
         const material = createEarthMaterial({ day, night, height, water })
         earth.current = material
         g.globeMaterial(material)
+        for (const sh of shapes) if (!sh.properties.code && sh.properties.name) territoryCentres.current.set(sh.properties.name, shapeCentre(sh))
         g.polygonsData(shapes)
           .polygonGeoJsonGeometry('geometry')
           .polygonCapCurvatureResolution(4)
@@ -241,9 +248,21 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   // ------------------------------------------------------------ Clicks on the globe
 
   const handlePick = useCallback(
-    (code: string | null, at: LatLng) => {
+    (code: string | null, at: LatLng, shapeName?: string) => {
       if (mode === 'explore') {
-        if (!code) return setSelected(null)
+        if (!code) {
+          setSelected(null)
+          // Land that belongs to another country (Greenland, Puerto Rico…) or isn't one of the 195
+          const t = territoryFor(shapeName)
+          setTerritory(t ? shapeName! : null)
+          if (t) {
+            flyTo(at, 1.1)
+            const owner = t.of ? countryByCode(t.of)?.name : null
+            say(owner ? `${t.name}: not a country of its own. It belongs to ${inSentence(owner)}. Pedantry matters.` : `${t.name}. ${t.note ?? ''}`.trim(), 'smug')
+          }
+          return
+        }
+        setTerritory(null)
         setSelected(code)
         const c = countryByCode(code)!
         flyTo(centre(c), viewAltitude(code))
@@ -259,7 +278,14 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
         outcome = { correct, chosen: code }
         if (correct) say(rightLine(game.correct + 1, false, q.country), 'smug')
         else if (chosen) say(wrongLine({ answer: q.country, chosen, flagMode: false, wrongStreak: 1 }), 'facepalm')
-        else say(pick(GLOBE.missedLand).replace('{a}', q.country.name), 'facepalm')
+        else {
+          const t = territoryFor(shapeName)
+          const owner = t?.of ? countryByCode(t.of)?.name : null
+          say(
+            t && owner ? `That’s ${t.name}, part of ${inSentence(owner)}. ${q.country.name} is over here.` : pick(GLOBE.missedLand).replace('{a}', q.country.name),
+            'facepalm',
+          )
+        }
         flyTo(centre(q.country), Math.max(viewAltitude(q.country.code), 0.9), 1000)
       } else {
         const km = kmBetween(at, q.city)
@@ -288,9 +314,15 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   useEffect(() => {
     const g = globe.current
     if (!g || !ready) return
-    g.onPolygonClick((poly, _e, at) => pickRef.current((poly as CountryShape).properties.code ?? null, at))
+    g.onPolygonClick((poly, _e, at) => {
+      const { code, name } = (poly as CountryShape).properties
+      pickRef.current(code ?? null, at, code ? undefined : name)
+    })
     g.onGlobeClick((at) => pickRef.current(null, at))
-    g.onPolygonHover((poly) => setHovered(((poly as CountryShape | null)?.properties.code as string | undefined) ?? null))
+    g.onPolygonHover((poly) => {
+      const props = (poly as CountryShape | null)?.properties
+      setHovered(props ? (props.code ?? `t:${props.name}`) : null)
+    })
   }, [ready])
 
   // ------------------------------------------------------------ How countries look
@@ -302,8 +334,13 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
     const chosen = game?.outcome?.chosen ?? null
     const showTarget = mode === 'name' || (mode === 'find' && answered)
     const cap = (d: object) => {
-      const code = (d as CountryShape).properties.code
-      if (!code) return 'rgba(0,0,0,0)'
+      const { code, name } = (d as CountryShape).properties
+      if (!code) {
+        // Territories light up while exploring, like countries
+        if (mode === 'explore' && name === territory) return accentRgba(0.42)
+        if (mode === 'explore' && hovered === `t:${name}`) return 'rgba(255,255,255,0.18)'
+        return 'rgba(0,0,0,0)'
+      }
       if (showTarget && code === targetCode) return mode === 'name' && !answered ? accentRgba(0.6) : GREEN(0.55)
       if (answered && code === chosen && chosen !== targetCode) return RED(0.5)
       if (mode === 'explore' && code === selected) return accentRgba(0.5)
@@ -316,11 +353,17 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
       .polygonStrokeColor(() => false) // outlines come from the border layer instead
       .polygonLabel((d: object) => {
         // Names only while exploring: in the games they would give the answer away
-        const code = (d as CountryShape).properties.code
-        if (mode !== 'explore' || !code) return ''
+        const { code, name } = (d as CountryShape).properties
+        if (mode !== 'explore') return ''
+        if (!code) {
+          const t = territoryFor(name)
+          if (!t) return ''
+          const owner = t.of ? countryByCode(t.of)?.name : null
+          return `<div class="globe-tip">${t.name}${owner ? ` <span style="opacity:.7">(${owner})</span>` : ''}</div>`
+        }
         return `<div class="globe-tip">${countryByCode(code)?.name ?? ''}</div>`
       })
-  }, [ready, mode, selected, hovered, targetCode, answered, game?.outcome, game?.outcome?.chosen])
+  }, [ready, mode, selected, territory, hovered, targetCode, answered, game?.outcome, game?.outcome?.chosen])
 
   // Tiny countries (tap targets), capital and city pins, your guess and the answer in the city game
   const pins = useMemo(() => {
@@ -400,6 +443,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
     setMode(m)
     setGame(null)
     setSelected(null)
+    setTerritory(null)
     if (m === 'explore') say(pick(GLOBE.explore), 'wave')
     else say(pick(m === 'find' ? GLOBE.findStart : GLOBE.nameStart), 'eyeroll')
     globe.current?.pointOfView(START_VIEW, 900)
@@ -514,7 +558,10 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return
-      if (e.key === 'Escape') setSelected(null)
+      if (e.key === 'Escape') {
+        setSelected(null)
+        setTerritory(null)
+      }
       if (game?.outcome && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault()
         next()
@@ -534,6 +581,19 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
     if (!q) return []
     return ALL_COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q)) || matchCountry(query, c) !== 'wrong').slice(0, 6)
   }, [query])
+  // Territories can be searched too (Greenland, Puerto Rico, Hong Kong…)
+  const territoryMatches = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (q.length < 2) return []
+    return Object.entries(TERRITORIES)
+      .filter(([, t]) => t.name.toLowerCase().includes(q))
+      .slice(0, 3)
+  }, [query])
+  const chooseTerritory = (shapeName: string) => {
+    setQuery('')
+    const at = territoryCentres.current.get(shapeName)
+    if (at) handlePick(null, at, shapeName)
+  }
   const choose = (c: Country) => {
     setQuery('')
     handlePick(c.code, centre(c))
@@ -618,13 +678,17 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && matches[0] && choose(matches[0])}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return
+                  if (matches[0]) choose(matches[0])
+                  else if (territoryMatches[0]) chooseTerritory(territoryMatches[0][0])
+                }}
                 placeholder="Search a country"
                 aria-label="Search a country"
                 className="h-11 min-w-0 flex-1 bg-transparent font-bold text-fg outline-none placeholder:text-muted"
               />
             </div>
-            {matches.length > 0 && (
+            {matches.length + territoryMatches.length > 0 && (
               <ul className="glass mt-2 overflow-hidden rounded-[var(--radius-ui)]">
                 {matches.map((c) => (
                   <li key={c.code}>
@@ -636,12 +700,32 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
                     </button>
                   </li>
                 ))}
+                {territoryMatches.map(([shapeName, t]) => (
+                  <li key={shapeName}>
+                    <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left font-bold hover:bg-raised" onClick={() => chooseTerritory(shapeName)}>
+                      <Icon name="globe" className="w-8 text-xl text-muted" />
+                      <span>
+                        {t.name}
+                        {t.of && <span className="font-normal text-muted"> · {countryByCode(t.of)?.name}</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
               </ul>
             )}
           </div>
 
           {selectedCountry ? (
             <InfoPanel country={selectedCountry} onClose={() => setSelected(null)} navigate={navigate} line={line} />
+          ) : territory && territoryFor(territory) ? (
+            <TerritoryPanel
+              t={territoryFor(territory)!}
+              onClose={() => setTerritory(null)}
+              onShowOwner={(code) => {
+                const c = countryByCode(code)!
+                handlePick(code, centre(c))
+              }}
+            />
           ) : (
             <div className="pointer-events-none absolute bottom-5 left-3 z-10 max-w-[min(26rem,calc(100vw-5rem))] md:left-5">
               <div className="pointer-events-auto">
@@ -808,6 +892,18 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   )
 }
 
+/** Rough middle of a shape: the centre of its largest ring's bounding box */
+function shapeCentre(sh: CountryShape): LatLng {
+  const g = sh.geometry
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
+  let best: number[][] = []
+  for (const p of polys) if (p[0] && p[0].length > best.length) best = p[0]
+  if (!best.length) return { lat: 0, lng: 0 }
+  const lngs = best.map((c) => c[0])
+  const lats = best.map((c) => c[1])
+  return { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 }
+}
+
 function zoom(g: GlobeInstance | null, factor: number) {
   if (!g) return
   const pov = g.pointOfView()
@@ -859,6 +955,41 @@ function ResultBar({ outcome, question, onNext, last }: { outcome: Outcome; ques
         </button>
       </div>
     </div>
+  )
+}
+
+/** Explore: land that isn't one of the 195 countries, and who it belongs to */
+function TerritoryPanel({ t, onClose, onShowOwner }: { t: Territory; onClose: () => void; onShowOwner: (code: string) => void }) {
+  const owner = t.of ? countryByCode(t.of) : null
+  return (
+    <aside
+      aria-label={`About ${t.name}`}
+      className="info-panel glass absolute inset-x-0 bottom-0 z-20 rounded-t-[24px] p-5 pb-[max(env(safe-area-inset-bottom),20px)] md:inset-x-auto md:top-[calc(max(env(safe-area-inset-top),12px)+116px)] md:bottom-auto md:left-5 md:w-[24rem] md:rounded-[var(--radius-ui)]"
+    >
+      <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden />
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="display text-2xl leading-tight">{t.name}</h2>
+          {owner && t.relation && (
+            <p className="mt-1 font-bold text-muted">
+              {t.relation} <span className="text-fg">{inSentence(owner.name)}</span>
+            </p>
+          )}
+          {t.note && <p className="mt-1 text-sm text-muted">{t.note}</p>}
+        </div>
+        <button className="icon-btn -mt-1 -mr-1" aria-label="Close" onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </div>
+      {owner && (
+        <button className="btn btn-ghost mt-4 w-full" onClick={() => onShowOwner(owner.code)}>
+          <span className="w-8 shrink-0">
+            <Flag country={owner} revealName variant="thumb" />
+          </span>
+          Show {owner.name}
+        </button>
+      )}
+    </aside>
   )
 }
 
