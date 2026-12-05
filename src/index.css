@@ -501,6 +501,29 @@ input {
   }
 }
 
+/* Home's Globe button: a slice of space with a small, slowly turning Earth */
+.globe-btn {
+  border-color: #1f3357;
+  background: radial-gradient(120% 140% at 20% 20%, #1b3a6b 0%, #0b1730 55%, #070e1f 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 #050a16;
+}
+@media (hover: hover) {
+  .globe-btn:hover {
+    filter: brightness(1.12);
+  }
+}
+.mini-earth {
+  background: url('/globe/earth-thumb.webp') 0 50% / 200% 100% repeat-x;
+  box-shadow: inset -6px -5px 12px rgb(0 0 0 / 0.6), inset 3px 3px 8px rgb(255 255 255 / 0.25), 0 0 14px rgb(127 184 255 / 0.55);
+  animation: earth-turn 24s linear infinite;
+}
+@keyframes earth-turn {
+  to {
+    background-position: -200% 50%;
+  }
+}
+
 /* ---------- Meet the developer card ---------- */
 .dev-card::backdrop {
   background: rgb(20 12 6 / 0.45);

@@ -10,7 +10,8 @@ import { Mascot, type Mood } from '../components/Mascot'
 import { CONTINENTS, type Continent, type Country } from '../data/types'
 import { ALL_COUNTRIES, countryByCode } from '../game/engine'
 import { matchCountry } from '../game/match'
-import { GLOBE, cityGuessLine, pick, rightLine, wrongLine } from '../game/persona'
+import { GLOBE, cityGuessLine, pick, rightLine, timeoutLine, wrongLine } from '../game/persona'
+import { TIMER_CHOICES } from '../game/types'
 import { createClouds, createEarthMaterial, createStars, loadTexture, subsolarPoint } from '../globe/earth'
 import {
   CITIES,
@@ -29,7 +30,7 @@ import {
   type GlobeCity,
   type GlobeLevel,
 } from '../globe/data'
-import { getProgress, recordGlobeScore } from '../store/progress'
+import { answerPauseMs, getProgress, recordGlobeScore } from '../store/progress'
 
 /**
  * The Globe: a realistic, political 3D Earth.
@@ -52,6 +53,7 @@ interface Outcome {
   km?: number
   points?: number
   skipped?: boolean
+  timedOut?: boolean
 }
 interface Game {
   questions: Question[]
@@ -98,13 +100,17 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
   const [findWhat, setFindWhat] = useState<FindWhat>('countries')
   const [level, setLevel] = useState<GlobeLevel>('easy')
   const [continents, setContinents] = useState<Continent[]>([])
+  /** Seconds per question (0 = no timer) */
+  const [timer, setTimer] = useState(0)
   const [game, setGame] = useState<Game | null>(null)
 
   // Moonpie
   const [line, setLine] = useState<string>(() => pick(GLOBE.explore))
   const [mood, setMood] = useState<Mood>('wave')
   const [reaction, setReaction] = useState(0)
+  const lineRef = useRef(line)
   const say = (text: string, m: Mood) => {
+    lineRef.current = text
     setLine(text)
     setMood(m)
     setReaction((r) => r + 1)
@@ -344,6 +350,9 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
         if (p.kind === 'tiny') {
           // In the games the ring must not name the country
           el.setAttribute('aria-label', mode === 'explore' ? p.label ?? '' : 'Small country')
+          // The globe treats any pointer release on its container as a click on the sea behind the ring,
+          // which would undo this pick straight away: keep the ring's pointer events to itself
+          for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup'] as const) el.addEventListener(type, (e) => e.stopPropagation())
           el.addEventListener('click', (e) => {
             e.stopPropagation()
             pickRef.current(p.code!, { lat: p.lat, lng: p.lng })
@@ -399,6 +408,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
         ? cityRound(level, continents).map((city) => ({ kind: 'city', city }))
         : countryRound(level, continents).map((country) => ({ kind: 'country', country, options: mode === 'name' ? nameOptions(country, level) : undefined }))
     if (!questions.length) return
+    setQLeft(timer)
     setGame({ questions, index: 0, outcome: null, correct: 0, points: 0, done: false })
     setLine('')
     showQuestion(questions[0])
@@ -409,6 +419,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
 
   const next = () => {
     if (!game?.outcome) return
+    setQLeft(timer)
     if (game.index + 1 >= game.questions.length) {
       const score = isCityGame ? game.points : Math.round((game.correct / game.questions.length) * 100)
       const newBest = recordGlobeScore(scoreKey, score)
@@ -425,14 +436,60 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
     showQuestion(game.questions[index])
   }
 
-  /** Give up on this one: no points, and the answer is shown */
-  const skip = () => {
+  /** Skipped, or the timer ran out: no points, and the answer is shown */
+  const giveUp = (why: 'skipped' | 'timedOut') => {
     if (!game || game.outcome || !question) return
     const answer = question.kind === 'city' ? question.city : centre(question.country)
-    say(question.kind === 'city' ? `Skipping ${question.city.name}. It was right here all along.` : `Skipping. ${question.country.name} is right here, being ignored.`, 'eyeroll')
-    setGame({ ...game, outcome: { correct: false, chosen: null, skipped: true, points: 0 } })
+    if (why === 'timedOut') {
+      say(question.kind === 'city' ? `Time’s up. ${question.city.name} was here, waiting patiently.` : timeoutLine(question.country), 'facepalm')
+      feedback.wrong()
+    } else {
+      say(question.kind === 'city' ? `Skipping ${question.city.name}. It was right here all along.` : `Skipping. ${question.country.name} is right here, being ignored.`, 'eyeroll')
+    }
+    setGame({ ...game, outcome: { correct: false, chosen: null, [why]: true, points: 0 } })
     flyTo(answer, question.kind === 'city' ? 1.2 : Math.max(viewAltitude(question.country.code), 0.9), 1000)
   }
+  const skip = () => giveUp('skipped')
+
+  // Optional timer: a countdown per question; running out counts as a miss
+  const [qLeft, setQLeft] = useState(0)
+  const giveUpRef = useRef(giveUp)
+  useEffect(() => {
+    giveUpRef.current = giveUp
+  })
+  const qIndex = game && !game.done ? game.index : -1
+  useEffect(() => {
+    if (!timer || qIndex < 0 || answered) return
+    const end = Date.now() + timer * 1000
+    let lastWhole = timer
+    const id = setInterval(() => {
+      const left = Math.max(0, (end - Date.now()) / 1000)
+      setQLeft(left)
+      const whole = Math.ceil(left)
+      if (whole !== lastWhole && whole <= 3 && whole > 0) feedback.tick()
+      lastWhole = whole
+      if (left === 0) {
+        clearInterval(id)
+        giveUpRef.current('timedOut')
+      }
+    }, 100)
+    return () => clearInterval(id)
+  }, [timer, qIndex, answered])
+
+  // After an answer the game moves on by itself: time for the camera to arrive, then the usual reading pause
+  // (Settings → "Next question after"). Continue skips the wait.
+  const nextRef = useRef<() => void>(() => {})
+  const outcome = game?.outcome
+  useEffect(() => {
+    if (!outcome) return
+    const ms = 1000 + answerPauseMs(outcome.correct, false, lineRef.current.length)
+    const t = setTimeout(() => nextRef.current(), ms)
+    return () => clearTimeout(t)
+  }, [outcome])
+
+  useEffect(() => {
+    nextRef.current = next
+  })
 
   const answerName = (c: Country) => {
     if (!game || game.outcome || question?.kind !== 'country') return
@@ -616,6 +673,16 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
                 </button>
               ))}
             </div>
+            <div>
+              <p className="mb-1.5 text-xs font-extrabold text-muted">Timer per question</p>
+              <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Time per question">
+                {TIMER_CHOICES.map((t) => (
+                  <button key={t} role="radio" aria-checked={timer === t} className="chip min-h-9 px-1 text-xs" onClick={() => setTimer(t)}>
+                    {t === 0 ? 'Off' : `${t}s`}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex flex-wrap gap-1.5" aria-label="Continents">
               <button className="chip min-h-9 px-3 text-xs" aria-pressed={continents.length === 0} onClick={() => setContinents([])}>
                 All
@@ -660,6 +727,15 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
                 <Icon name="star" /> {isCityGame ? game.points.toLocaleString('en-US') : game.correct}
               </span>
             </div>
+            {timer > 0 && (
+              <div className="glass flex w-full max-w-md items-center gap-2 rounded-full px-3 py-1.5" role="timer" aria-label={`${Math.ceil(qLeft)} seconds left`}>
+                <Icon name="timer" className={qLeft <= 3 && !answered ? 'text-wrong-ink' : 'text-muted'} />
+                <div className="bar h-2.5 flex-1">
+                  <div className="!transition-[width] !duration-100 !ease-linear" style={{ width: `${(qLeft / timer) * 100}%`, ...(qLeft <= 3 && { background: 'var(--color-wrong)' }) }} />
+                </div>
+                <span className={`w-8 text-right text-sm font-extrabold tabular-nums ${qLeft <= 3 && !answered ? 'text-wrong-ink' : 'text-muted'}`}>{Math.ceil(qLeft)}s</span>
+              </div>
+            )}
             {line && (
               <div className="w-full max-w-md">
                 <Mascot mood={mood} size={56} mdSize={72} reactionKey={reaction} say={line} />
@@ -740,7 +816,9 @@ function cityByName(code: string, name: string) {
 /** After each answer: verdict, the right answer or distance, and Continue */
 function ResultBar({ outcome, question, onNext, last }: { outcome: Outcome; question: Question; onNext: () => void; last: boolean }) {
   const ok = outcome.correct
-  const title = outcome.skipped
+  const title = outcome.timedOut
+    ? 'Time’s up'
+    : outcome.skipped
     ? 'Skipped'
     : question.kind === 'city'
       ? (outcome.km ?? 0) < 75
@@ -751,7 +829,7 @@ function ResultBar({ outcome, question, onNext, last }: { outcome: Outcome; ques
         : 'Not quite'
   const detail =
     question.kind === 'city'
-      ? `${question.city.name} · +${(outcome.points ?? 0).toLocaleString('en-US')} points`
+      ? `${question.city.name}${outcome.timedOut || outcome.skipped ? ', ' + (countryByCode(question.city.code)?.name ?? '') : ` · +${(outcome.points ?? 0).toLocaleString('en-US')} points`}`
       : ok
         ? question.country.name
         : `It’s ${question.country.name}${outcome.chosen ? `, not ${countryByCode(outcome.chosen)?.name}` : ''}`

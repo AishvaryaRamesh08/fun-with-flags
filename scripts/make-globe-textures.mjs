@@ -15,6 +15,8 @@ const JOBS = [
   ['img/earth-topology.png', 'earth-height.webp', 0, 0.85],
   ['img/earth-water.png', 'earth-water.webp', 0, 0.8],
   ['clouds/clouds.png', 'clouds.webp', 2048, 0.6],
+  // Small enough for the Home screen's spinning globe button
+  ['img/earth-blue-marble.jpg', 'earth-thumb.webp', 512, 0.8],
 ]
 
 const browser = await chromium.launch()
