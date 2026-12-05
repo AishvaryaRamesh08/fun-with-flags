@@ -19,7 +19,8 @@
     "build:cf": "vite build --mode cloudflare",
     "cf:dev": "npm run build:cf && wrangler dev --port 8787",
     "cf:deploy": "npm run build:cf && wrangler deploy",
-    "check:worker": "tsc -p worker"
+    "check:worker": "tsc -p worker",
+    "e2e:mp": "playwright test -c playwright.mp.config.ts"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",

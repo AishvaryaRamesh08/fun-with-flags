@@ -1,0 +1,13 @@
+# Cache rules for Cloudflare (static assets). Hashed build files never change; flags and globe data rarely do.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/flags/*
+  Cache-Control: public, max-age=604800
+/globe/*
+  Cache-Control: public, max-age=2592000
+/icons/*
+  Cache-Control: public, max-age=2592000
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache

@@ -87,7 +87,8 @@ He's inspired by the "pedantic genius" archetype, but is entirely original: no c
 | **60-second Blitz** | As many as you can before the clock runs out. Streaks earn bonus points. |
 | **Flashcards** | Flip cards with the capital, currency, a memory hint and a fun fact. One at a time or as a grid. |
 | **Review deck** | Every flag you get wrong is saved here until you get it right twice in a row. |
-| **Globe** | A realistic 3D Earth with a political map. **Explore:** search or tap any country to fly there and see its flag, capital, largest city, languages, currency, region, area and a fun fact. **Find it:** we name a country or a city and you tap it on the globe (cities score by distance, with an arc from your pin to the answer). **Name it:** a country glows; pick its name. |
+| **Globe** | A realistic 3D Earth with a political map. **Explore:** search or tap any country to fly there and see its flag, capital, largest city, languages, currency, region, area and a fun fact. **Find it:** we name a country or a city and you tap it on the globe (cities score by distance, with an arc from your pin to the answer). **Name it:** a country glows; pick its name. Both games have an optional timer. |
+| **Play online** | Up to 8 players in a room: create one and share the 4-letter code or invite link, join with a code, or use *Quick play* to meet strangers. Everyone sees the same flag and types the country (partial names and small typos are fine); faster answers score more (200–1,000 points). The host picks the number of flags, seconds per flag, tries, difficulty and continents. A live scoreboard, the answer after each flag, then a podium and the flags you missed. No account needed. |
 
 **Make it yours:**
 - **Filters:** pick any mix of continents, a difficulty (Easy, Medium, Hard) and the number of questions. No country ever repeats in a round.
@@ -126,7 +127,7 @@ The native apps are built with [Capacitor](https://capacitorjs.com) from the sam
 
 - **Stack:** React 19, TypeScript, Vite and Tailwind CSS v4. Installable and offline as a PWA; Capacitor for the native apps.
 - **No backend:** progress, settings and theme live in your browser's local storage. Nothing leaves your device.
-- **The globe:** [globe.gl](https://github.com/vasturiano/globe.gl) and three.js, with a custom Earth shader: NASA Blue Marble daylight imagery, city lights on the night side, terrain relief, sun glint on the oceans only, a drifting cloud layer, atmosphere and a 3D star field. *Real sunlight* shows day and night as they are right now. Tiny countries get tappable rings. The globe (about 3 MB) loads only when you open it and is then cached for offline play.
+- **The globe:** [globe.gl](https://github.com/vasturiano/globe.gl) and three.js, with a custom Earth shader: NASA Blue Marble daylight imagery, city lights on the night side, terrain relief, sun glint on the oceans only, a drifting cloud layer, atmosphere and a 3D star field. *Real sunlight* shows day and night as they are right now. Borders and coastlines come from Natural Earth 1:10m and are drawn once each as crisp, anti-aliased lines that thicken as you zoom in. Tiny countries get tappable rings. The globe (about 3 MB) loads only when you open it and is then cached for offline play.
 - **Spaced repetition:** each country moves between Leitner boxes. A flag is *mastered* after three right answers in a row, and wrong answers send it to the Review deck.
 - **Sounds:** synthesised in the browser with the Web Audio API, so there are no audio files to download.
 - **Tests:**
@@ -153,6 +154,16 @@ node scripts/make-globe-textures.mjs  # recompress the Earth textures
 
 Spotted a wrong hint or fact? Edit the region file and open a pull request.
 
+- **Online play:** a [Cloudflare Worker](https://developers.cloudflare.com/workers/) serves the site and the multiplayer API; each room is a [Durable Object](https://developers.cloudflare.com/durable-objects/) that referees the game: it picks the flags, runs the clock with alarms, checks every answer with the same matching rules as Type It and keeps the scores. Players connect over WebSockets (hibernatable, so idle rooms cost nothing), reconnect without losing their seat, and the host role passes on if the host leaves. Code: `worker/` and `src/multiplayer/`.
+- **Fast loading:** Home ships first; every other screen is its own small file, fetched in the background while you're on Home. The globe and its imagery load only when opened.
+
+### Deploy to Cloudflare (website + online play)
+
+1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
+2. On your computer: `npx wrangler login`, then `npm run cf:deploy`. The site and online play go live at `https://fun-with-flags.<your-subdomain>.workers.dev`.
+3. Optional, automatic deploys: add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with *Edit Cloudflare Workers* permission) and `CLOUDFLARE_ACCOUNT_ID`; every push to `main` then deploys (`.github/workflows/cloudflare.yml`).
+4. Optional, keep GitHub Pages too: add the repository variable `MULTIPLAYER_URL` set to the worker's address, so the GitHub Pages copy (and the phone apps) can play online.
+
 ### Run it locally
 
 ```bash
@@ -161,6 +172,8 @@ npm run dev        # local dev server
 npm test           # unit tests
 npm run e2e        # end-to-end tests (phone, desktop, app bundle)
 npm run app:sync   # build the native app bundle (then app:ios / app:android to open the projects)
+npm run cf:dev     # the Cloudflare version with online play, at http://localhost:8787
+npm run e2e:mp     # online play tests: two players in separate browsers play a whole game
 ```
 
 Every push to `main` is tested and deployed to GitHub Pages automatically, and the phone apps are rebuilt.
@@ -185,6 +198,6 @@ In the game, the GitHub button in the top bar (and the credit in every footer) o
 - Icons: [Lucide](https://lucide.dev) (ISC); GitHub mark from [Octicons](https://github.com/primer/octicons) (MIT).
 - Typeface: [Nunito](https://fonts.google.com/specimen/Nunito) (OFL).
 - Country data: [mledoze/countries](https://github.com/mledoze/countries) (ODbL).
-- Borders: [Natural Earth](https://www.naturalearthdata.com) 1:50m via [world-atlas](https://github.com/topojson/world-atlas) (public domain).
+- Borders: [Natural Earth](https://www.naturalearthdata.com) 1:10m (lines) and 1:50m (country shapes) via [world-atlas](https://github.com/topojson/world-atlas) (public domain).
 - Cities: [GeoNames](https://www.geonames.org) via [all-the-cities](https://github.com/zeke/all-the-cities) (CC BY 4.0).
 - Earth imagery: NASA Blue Marble and Black Marble, as packaged with [three-globe](https://github.com/vasturiano/three-globe) (MIT).
