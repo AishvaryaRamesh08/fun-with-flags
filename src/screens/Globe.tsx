@@ -673,7 +673,7 @@ export default function GlobeScreen({ navigate }: { navigate: Navigate }) {
       {mode === 'explore' && (
         <>
           <div className="absolute inset-x-3 top-[calc(max(env(safe-area-inset-top),12px)+56px)] z-20 md:right-auto md:left-5 md:w-80">
-            <div className="glass flex items-center gap-2 rounded-full px-4">
+            <div className="glass flex items-center gap-2 rounded-full px-4 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent-ink">
               <Icon name="search" className="text-muted" />
               <input
                 value={query}

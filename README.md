@@ -1,22 +1,25 @@
 # Fun with Flags
 
-**The flag quiz with attitude.** Learn all 195 countries' flags and capitals with quick games, typing practice and flashcards, coached by Moonpie: a smug paper cut-out flag genius who has never once given a compliment.
+**The flag quiz with attitude.** Learn all 195 countries' flags and capitals with quick games, typing practice, flashcards, a realistic 3D globe and online duels, coached by Moonpie: a smug paper cut-out flag genius who has never once given a compliment.
 
-Free, no ads, no login, no tracking. Works offline, on phones and computers, and as an Android or iPhone app.
+Free, no ads, no login, no tracking. Works offline (except online play), on phones and computers, and as an Android or iPhone app.
 
 Built by **[Aishvarya Ramesh](https://aishvaryaramesh08.github.io/)** · [Portfolio](https://aishvaryaramesh08.github.io/) · [LinkedIn](https://www.linkedin.com/in/aishvarya-ramesh/)
 
 **▶ Play now:** https://aishvaryaramesh08.github.io/fun-with-flags/
 
 <p align="center">
-  <img src="docs/screenshots/desktop-home.jpg" alt="Home screen on a laptop: Moonpie waving next to your title card and the Blitz button, with the four games along the bottom" width="820">
+  <img src="docs/screenshots/desktop-home.jpg" alt="Home screen on a laptop: Moonpie waving beside your title card, the Blitz and Globe buttons, the four games and Play online along the bottom" width="820">
 </p>
 <p align="center">
   <img src="docs/screenshots/phone-home.jpg" alt="Home screen on a phone" width="240">
   &nbsp;
-  <img src="docs/screenshots/phone-wrong.jpg" alt="A wrong answer: Moonpie face-palms and explains the right flag, with a feedback bar and Continue button" width="240">
+  <img src="docs/screenshots/phone-duel.jpg" alt="An online duel: you versus your opponent, a 10-second clock, and four flags to pick from for Pakistan" width="240">
   &nbsp;
   <img src="docs/screenshots/phone-results.jpg" alt="Results with Moonpie's report card: a letter grade and a sarcastic note for each row" width="240">
+</p>
+<p align="center">
+  <img src="docs/screenshots/desktop-globe.jpg" alt="The 3D globe: Japan highlighted with its capital pinned, and a panel with its flag, capital, largest city, languages, currency, area and a fun fact" width="820">
 </p>
 
 ---
@@ -63,6 +66,8 @@ He's inspired by the "pedantic genius" archetype, but is entirely original: no c
 - **Idle:** stare at a question for 9 seconds and he gets bored (*"Continents have drifted less slowly."*).
 - **Setup:** he comments on every choice you make (*"Five seconds? Bold. Let's see how that ends."*).
 - **Blitz:** he panics on your behalf as the clock runs down.
+- **The globe:** distance jokes when you miss a city ("You missed Shanghai by 3,569 km. I've seen better aim from a weather balloon.") and a pedantic note when you tap a territory ("Greenland: not a country of its own. It belongs to Denmark.").
+- **Online duels:** a verdict for every ending, from *"Victory. Try not to gloat. That's my department."* to *"You both missed it. The flag wins this round."*
 - **Titles:** eight sarcastic ranks, from *Flag Toddler* to *Moonpie's Equal (He Disputes This)*, each unlocked with a roast.
 - **Report card:** after each round he grades you A+ to F, with a teacher's note on accuracy, your best streak and the flags that need work.
 
@@ -87,8 +92,8 @@ He's inspired by the "pedantic genius" archetype, but is entirely original: no c
 | **60-second Blitz** | As many as you can before the clock runs out. Streaks earn bonus points. |
 | **Flashcards** | Flip cards with the capital, currency, a memory hint and a fun fact. One at a time or as a grid. |
 | **Review deck** | Every flag you get wrong is saved here until you get it right twice in a row. |
-| **Globe** | A realistic 3D Earth with a political map. **Explore:** search or tap any country to fly there and see its flag, capital, largest city, languages, currency, region, area and a fun fact. **Find it:** we name a country or a city and you tap it on the globe (cities score by distance, with an arc from your pin to the answer). **Name it:** a country glows; pick its name. Both games have an optional timer. |
-| **Play online** | **Find a match:** a sudden-death 1v1 duel with the next player searching; you're paired instantly and it starts by itself. 10 seconds per question; when both answer right the next question follows at once (getting harder as the streak grows). One right and one wrong: the right one wins. Both wrong: both lose. Neither answers: a tie. A versus bar shows you against your opponent and whether each has locked in. **Rooms:** create one and share the 4-letter code or invite link to play with up to 8 friends; the host picks the number of flags, seconds per flag, difficulty and continents. Every question is multiple choice: see a flag and pick the country, or see a country and pick its flag. One pick per question; faster correct answers score more (200–1,000 points). Live scoreboard, the answer after each question, then a podium and the flags you missed. No account needed. |
+| **Globe** | A realistic 3D Earth to explore, plus two map games. [More below](#the-globe). |
+| **Play online** | Sudden-death 1v1 duels with strangers, or rooms of up to 8 friends. [More below](#play-online). |
 
 **Make it yours:**
 - **Filters:** pick any mix of continents, a difficulty (Easy, Medium, Hard) and the number of questions. No country ever repeats in a round.
@@ -96,6 +101,31 @@ He's inspired by the "pedantic genius" archetype, but is entirely original: no c
 - **Four themes:** Tangerine, Sky, Bubblegum and Night.
 - **Pacing:** choose how fast the game moves on after each answer, and turn sound and vibration on or off.
 - **Progress:** mastery by continent, best scores for every filter combination, and a daily streak.
+
+### The globe
+
+- **Explore:** a political map over NASA satellite imagery. Search or tap any country to fly there and see its flag, capital, largest city, languages, currency, region, area, people and a Moonpie fun fact, with the capital and largest city pinned. Tiny countries (Monaco, the Maldives…) get tappable rings.
+- **Territories:** Greenland, Puerto Rico, Hong Kong and the other places that aren't one of the 195 say who they belong to (*"Autonomous territory of Denmark"*), with a button to jump there. Disputed areas get neutral wording.
+- **Find it:** we name a country (tap it) or a city (tap where you think it is; up to 1,000 points by distance, with an arc from your pin to the answer).
+- **Name it:** a country glows and pulses; pick its name from four (harder levels use its neighbours).
+- Both games: difficulty and continent filters, an optional timer (5–20 seconds), 10 rounds that move on by themselves, and saved best scores.
+- **Looks:** daylight everywhere, or *real sunlight* showing day and night (with city lights) as they are right now; drifting clouds, atmosphere and stars.
+
+### Play online
+
+No account needed: pick a name and go.
+
+<p align="center">
+  <img src="docs/screenshots/phone-duel-win.jpg" alt="The end of a duel: You win! It was Pakistan; you picked Pakistan, Ana picked North Korea" width="240">
+</p>
+
+- **Find a match (1v1 duel):** you're paired with the next player searching and the duel starts by itself. It's sudden death, 10 seconds per question:
+  - Both right: the next question follows at once, a little harder each time.
+  - One right, one wrong (or out of time): the right one wins.
+  - Both wrong: you both lose. Neither answers: a tie. Thirty in a row: a draw.
+  - A versus bar shows you (highlighted) against your opponent, whether each has locked in, and the streak. Your result stays hidden until your opponent answers.
+- **Rooms with friends:** create one and share the 4-letter code or invite link (up to 8 players). The host picks the number of flags, seconds per flag, difficulty and continents. Faster correct answers score more (200–1,000 points); live scoreboard, the answer after each question, then a podium and the flags you missed.
+- Every question is multiple choice: see a flag and pick the country, or see a country and pick its flag.
 
 ---
 
@@ -126,13 +156,16 @@ The native apps are built with [Capacitor](https://capacitorjs.com) from the sam
 ## Under the hood
 
 - **Stack:** React 19, TypeScript, Vite and Tailwind CSS v4. Installable and offline as a PWA; Capacitor for the native apps.
-- **No backend:** progress, settings and theme live in your browser's local storage. Nothing leaves your device.
+- **No accounts:** progress, settings and theme live in your browser's local storage. The only server is for online play, and it only knows the name you type for a game.
 - **The globe:** [globe.gl](https://github.com/vasturiano/globe.gl) and three.js, with a custom Earth shader: NASA Blue Marble daylight imagery, city lights on the night side, terrain relief, sun glint on the oceans only, a drifting cloud layer, atmosphere and a 3D star field. *Real sunlight* shows day and night as they are right now. Borders and coastlines come from Natural Earth 1:10m and are drawn once each as crisp, anti-aliased lines that thicken as you zoom in. Tiny countries get tappable rings. The globe (about 3 MB) loads only when you open it and is then cached for offline play.
+- **Online play:** a [Cloudflare Worker](https://developers.cloudflare.com/workers/) serves the site and the multiplayer API; each room is a [Durable Object](https://developers.cloudflare.com/durable-objects/) that referees the game: it picks the flags, runs the clock with alarms, checks every answer and keeps the scores; a matchmaking Durable Object pairs players searching for a duel. Players connect over WebSockets (hibernatable, so idle rooms cost nothing), reconnect without losing their seat, and the host role passes on if the host leaves. Code: `worker/` and `src/multiplayer/`.
+- **Fast loading:** Home ships first; every other screen is its own small file, fetched in the background while you're on Home. The globe and its imagery load only when opened.
 - **Spaced repetition:** each country moves between Leitner boxes. A flag is *mastered* after three right answers in a row, and wrong answers send it to the Review deck.
 - **Sounds:** synthesised in the browser with the Web Audio API, so there are no audio files to download.
 - **Tests:**
   - Vitest unit tests cover the game engine, answer matching and Moonpie's lines.
   - Playwright end-to-end tests play real rounds of every mode on a phone, a desktop and the exact bundle the native apps load.
+  - Multiplayer tests run two players in separate browsers against a local copy of the server: a room game, every duel ending, matchmaking and reconnecting.
 
 ### Country database
 
@@ -154,15 +187,24 @@ node scripts/make-globe-textures.mjs  # recompress the Earth textures
 
 Spotted a wrong hint or fact? Edit the region file and open a pull request.
 
-- **Online play:** a [Cloudflare Worker](https://developers.cloudflare.com/workers/) serves the site and the multiplayer API; each room is a [Durable Object](https://developers.cloudflare.com/durable-objects/) that referees the game: it picks the flags, runs the clock with alarms, checks every answer and keeps the scores; a matchmaking Durable Object pairs players searching for a duel. Players connect over WebSockets (hibernatable, so idle rooms cost nothing), reconnect without losing their seat, and the host role passes on if the host leaves. Code: `worker/` and `src/multiplayer/`.
-- **Fast loading:** Home ships first; every other screen is its own small file, fetched in the background while you're on Home. The globe and its imagery load only when opened.
 
 ### Deploy to Cloudflare (website + online play)
 
-1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
-2. On your computer: `npx wrangler login`, then `npm run cf:deploy`. The site and online play go live at `https://fun-with-flags.<your-subdomain>.workers.dev`.
-3. Optional, automatic deploys: add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with *Edit Cloudflare Workers* permission) and `CLOUDFLARE_ACCOUNT_ID`; every push to `main` then deploys (`.github/workflows/cloudflare.yml`).
-4. Optional, keep GitHub Pages too: add the repository variable `MULTIPLAYER_URL` set to the worker's address, so the GitHub Pages copy (and the phone apps) can play online.
+The site and online play run on [Cloudflare Workers](https://developers.cloudflare.com/workers/), comfortably inside the free plan (static files are free and unlimited; the multiplayer server allows roughly 1,500 duels a day before the free limits).
+
+**From the Cloudflare dashboard (connected to this repo):**
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build:cf` |
+| Deploy command | `npx wrangler deploy` |
+| Production branch | `main` |
+
+Every merge to `main` then redeploys to `https://fun-with-flags.<your-subdomain>.workers.dev`.
+
+**Or from your computer:** `npx wrangler login`, then `npm run cf:deploy`.
+
+To let the GitHub Pages copy and the phone apps play online too, set the repository variable `MULTIPLAYER_URL` to the worker's address.
 
 ### Run it locally
 
