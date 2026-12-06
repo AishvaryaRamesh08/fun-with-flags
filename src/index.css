@@ -108,9 +108,12 @@ body {
   background: var(--color-accent-dim);
   color: var(--color-fg);
 }
-:focus-visible {
-  outline: 3px solid var(--color-accent-ink);
-  outline-offset: 2px;
+/* Keyboard focus ring everywhere; in the base layer so a component can draw its own (e.g. the globe search pill) */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
 }
 input {
   caret-color: var(--color-accent);
